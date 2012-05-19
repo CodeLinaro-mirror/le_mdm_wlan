@@ -1923,7 +1923,8 @@ wmi_bssInfo_event_rx(struct wmi_t *wmip, A_UINT8 *datap, int len)
 
 
         if ((bih->frameType == BEACON_FTYPE || bih->frameType == PROBERESP_FTYPE) &&
-                wlan_parse_beacon(bss->ni_buf, len, &bss->ni_cie) != A_OK) {
+                wlan_parse_beacon(bss->ni_buf, len, &bss->ni_cie) != A_OK) 
+        {
             status = A_EINVAL;
             goto err_exit;
         }
@@ -3458,10 +3459,11 @@ err_exit:
             cmd->keyLength = keyLength;
             A_MEMCPY(cmd->key, keyMaterial, keyLength);
 #ifdef WAPI_ENABLE
-            if (NULL != keyRSC && key_op_ctrl != KEY_OP_INIT_WAPIPN) {
+    if (NULL != keyRSC && key_op_ctrl != KEY_OP_INIT_WAPIPN) 
 #else
-                if (NULL != keyRSC) {
+        if (NULL != keyRSC) 
 #endif // WAPI_ENABLE
+        {
                     A_MEMCPY(cmd->keyRSC, keyRSC, sizeof(cmd->keyRSC));
                 }
                 cmd->key_op_ctrl = key_op_ctrl;

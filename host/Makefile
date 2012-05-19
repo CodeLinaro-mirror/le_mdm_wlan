@@ -61,11 +61,15 @@ export  ATH_BUS_TYPE
 export  ATH_BUS_SUBTYPE
 export  ATH_HC_DRIVERS
 export  ATH_HTC_RAW_INT_ENV
+export  ATH_INIT_MODE_DRV_ENABLED
 export  ATH_ANDROID_ENV
 export  ATH_SOFTMAC_FILE_USED
 export  ATH_DEBUG_DRIVER
 export  ATH_AR6K_DEBUG_ALLOC
 export  ATH_MID_ISO_BTCOEX_USED
+
+ATH_HOSTAPD_PATH = 3rdparty/mdm_hostapd_supp/hostapd
+ATH_SUPPLICANT_PATH = 3rdparty/mdm_hostapd_supp/wpa_supplicant
 
 ATH_SRC_BASE :=$(shell pwd)
 MAKE :=make
@@ -194,13 +198,9 @@ endif
 
 3rdparty: FORCE
 ifeq ($(ATH_BUILD_3RDPARTY),yes)
-	$(MAKE) -C 3rdparty/supplicant/opensrc_0_8_x/wpa_supplicant/
-	$(MAKE) -C 3rdparty/hostapd/hostapd-0.8.x/hostapd
-#	if [ -e ../target/ram/security ]; \
-#	then	\
-#		$(MAKE) -C 3rdparty/supplicant/sec_lib/;	\
-#		$(MAKE) -C tests/sec-test/;	\
-#	fi
+	$(MAKE) -C $(ATH_SUPPLICANT_PATH)/../src/crypto/
+	$(MAKE) -C $(ATH_SUPPLICANT_PATH)/
+	$(MAKE) -C $(ATH_HOSTAPD_PATH)
 endif
 
 install: modules tools 3rdparty
@@ -249,17 +249,18 @@ endif
 endif
 	
 ifeq ($(ATH_BUILD_3RDPARTY),yes)
-	cp -f 3rdparty/supplicant/opensrc_0_8_x/wpa_supplicant/wpa_supplicant  $(COMPILED_IMAGE_OBJECTS_PATH)
-	cp -f 3rdparty/supplicant/opensrc_0_8_x/wpa_supplicant/wpa_cli  $(COMPILED_IMAGE_OBJECTS_PATH)
-	cp -f 3rdparty/supplicant/opensrc_0_8_x/wpa_supplicant/wps.conf  $(COMPILED_IMAGE_OBJECTS_PATH)/wps_sta.conf		
-	cp -f 3rdparty/supplicant/opensrc_0_8_x/wpa_supplicant/p2p.conf  $(COMPILED_IMAGE_OBJECTS_PATH)/p2p.conf
-	$(STRIP) 3rdparty/hostapd/hostapd-0.8.x/hostapd/hostapd
-	$(STRIP) 3rdparty/hostapd/hostapd-0.8.x/hostapd/hostapd_cli
-	$(STRIP) 3rdparty/hostapd/hostapd-0.8.x/hostapd/hostapd_wps
-	cp -f 3rdparty/hostapd/hostapd-0.8.x/hostapd/hostapd $(COMPILED_IMAGE_OBJECTS_PATH)
-	cp -f 3rdparty/hostapd/hostapd-0.8.x/hostapd/hostapd_cli $(COMPILED_IMAGE_OBJECTS_PATH)
-	cp -f 3rdparty/hostapd/hostapd-0.8.x/hostapd/hostapd_wps $(COMPILED_IMAGE_OBJECTS_PATH)
-	cp -f 3rdparty/hostapd/hostapd-0.8.x/hostapd/config/ar6k* $(COMPILED_IMAGE_OBJECTS_PATH)
+	$(STRIP) $(ATH_SUPPLICANT_PATH)/wpa_supplicant
+	$(STRIP) $(ATH_SUPPLICANT_PATH)/wpa_cli
+	cp -f $(ATH_SUPPLICANT_PATH)/wpa_supplicant  $(COMPILED_IMAGE_OBJECTS_PATH)
+	cp -f $(ATH_SUPPLICANT_PATH)/wpa_cli  $(COMPILED_IMAGE_OBJECTS_PATH)
+	cp -f $(ATH_SUPPLICANT_PATH)/wpa_eap_sim.conf  $(COMPILED_IMAGE_OBJECTS_PATH)/wpa_eap_sim.conf
+	$(STRIP) $(ATH_HOSTAPD_PATH)/hostapd
+	$(STRIP) $(ATH_HOSTAPD_PATH)/hostapd_cli
+	$(STRIP) $(ATH_HOSTAPD_PATH)/hostapd_wps
+	cp -f $(ATH_HOSTAPD_PATH)/hostapd $(COMPILED_IMAGE_OBJECTS_PATH)
+	cp -f $(ATH_HOSTAPD_PATH)/hostapd_cli $(COMPILED_IMAGE_OBJECTS_PATH)
+	cp -f $(ATH_HOSTAPD_PATH)/hostapd_wps $(COMPILED_IMAGE_OBJECTS_PATH)
+	cp -f $(ATH_HOSTAPD_PATH)/config/ar6k* $(COMPILED_IMAGE_OBJECTS_PATH)
 	if [ -e 3rdparty/wapid/ ]; \
 	then 	\
 		cp -f 3rdparty/wapid/bin/wapid $(COMPILED_IMAGE_OBJECTS_PATH);	\
@@ -303,8 +304,9 @@ clean:
 		$(MAKE) -C tools/ini2dset/ clean; \
 	fi
 ifeq ($(ATH_BUILD_3RDPARTY),yes)
-	$(MAKE) -C 3rdparty/hostapd/hostapd-0.8.x/hostapd/ clean
-	$(MAKE) -C 3rdparty/supplicant/opensrc_0_8_x/wpa_supplicant/ clean
+	$(MAKE) -C $(ATH_SUPPLICANT_PATH)/../src/crypto/ clean
+	$(MAKE) -C $(ATH_HOSTAPD_PATH)/ clean
+	$(MAKE) -C $(ATH_SUPPLICANT_PATH)/ clean
 endif
 
 ifeq ($(ATH_BUILD_FTM),yes)

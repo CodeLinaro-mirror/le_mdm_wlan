@@ -1008,7 +1008,9 @@ ar6000_setup_deep_sleep_state(struct ar6_softc *ar, AR6000_WLAN_STATE state)
                 }
             }
         } else if (state == WLAN_DISABLED){
+#ifdef CONFIG_PM
             A_UINT32 timeremaining;
+#endif
             WMI_SET_WOW_MODE_CMD wowMode = { .enable_wow = FALSE };
 
             /* Already in deep sleep state.. exit */
@@ -1049,6 +1051,7 @@ ar6000_setup_deep_sleep_state(struct ar6_softc *ar, AR6000_WLAN_STATE state)
                 hostSleepMode.awake = FALSE;
                 hostSleepMode.asleep = TRUE;
 
+#ifdef CONFIG_PM
                 /*
                  * Set the callback function for processing of the last WMI command before suspending,
                  * so that we can wait for the HTC credit report to come in before proceeding.
@@ -1081,6 +1084,7 @@ ar6000_setup_deep_sleep_state(struct ar6_softc *ar, AR6000_WLAN_STATE state)
                         break;
                    }
                 }
+#endif
             }   
             status = hifWaitForPendingRecv(ar->arHifDevice);
 
