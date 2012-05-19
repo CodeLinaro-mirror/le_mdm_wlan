@@ -3111,6 +3111,7 @@ ar6000_ioctl_siwcommit(struct net_device *dev,
     AR_SOFTC_DEV_T *arPriv = (AR_SOFTC_DEV_T *)ar6k_priv(dev);
     AR_SOFTC_T     *ar     = arPriv->arSoftc;
     A_STATUS       status  = A_OK;
+    int            ret     = 0;
 
     if (is_iwioctl_allowed(arPriv->arNextMode, info->cmd) != A_OK) {
         AR_DEBUG_PRINTF(ATH_DEBUG_ERR,("wext_ioctl: cmd=0x%x not allowed in this mode\n", info->cmd));
@@ -3149,10 +3150,12 @@ ar6000_ioctl_siwcommit(struct net_device *dev,
 
     status = ar6000_check_connect_request(arPriv, TRUE);
     if(A_OK == status)
-        ar6000_ap_mode_profile_commit(arPriv);
+        ret = ar6000_ap_mode_profile_commit(arPriv);
+    else if(A_ERROR == status)
+        ret = -EINVAL;
 
     up(&ar->arSem);
-    return 0;
+    return ret;
 }
 
 #define W_PROTO(_x) wait_ ## _x

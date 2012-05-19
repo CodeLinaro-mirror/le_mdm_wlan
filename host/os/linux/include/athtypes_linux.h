@@ -9,7 +9,7 @@
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 //
-//
+// 
 //
 // Permission to use, copy, modify, and/or distribute this software for any
 // purpose with or without fee is hereby granted, provided that the above

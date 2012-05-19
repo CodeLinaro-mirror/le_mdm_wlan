@@ -245,15 +245,6 @@ static A_STATUS HifReadWriteScatter(HIF_DEVICE *device, HIF_SCATTER_REQ *pReq)
             break;    
         }
 
-#if defined(CONFIG_ARCH_MSM9615)
-        /* For synchronous read do not queue the request to async_task */
-        if ((request & HIF_READ) && (request & HIF_SYNCHRONOUS)) {
-            sdio_claim_host(device->func);
-            status = DoHifReadWriteScatter(device, pReqPriv->busrequest);
-            sdio_release_host(device->func);
-            break;
-        }
-#endif
         /* add bus request to the async list for the async I/O thread to process */
         AddToAsyncList(device, pReqPriv->busrequest);
 

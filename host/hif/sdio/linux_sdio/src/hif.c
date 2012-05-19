@@ -48,11 +48,7 @@
  * buffer is DMA'able and will bug-check otherwise (i.e. buffers on the stack).  
  * virt_addr_valid check fails on stack memory.  
  */
-#if defined(CONFIG_ARCH_MSM9615)
-#define BUFFER_NEEDS_BOUNCE(buffer)     (!virt_addr_valid((buffer)))
-#else
 #define BUFFER_NEEDS_BOUNCE(buffer)  (((unsigned long)(buffer) & 0x3) || !virt_addr_valid((buffer)))
-#endif
 #ifdef USE_PREALLOC_BUFFER 
 extern void *ar6000_dma_buffer_alloc(int size);
 extern int ar6000_dma_buffer_free(void *ptr);
@@ -368,17 +364,6 @@ HIFReadWrite(HIF_DEVICE *device,
     AR_DEBUG_PRINTF(ATH_DEBUG_TRACE, ("AR6000: Device: %p addr:0x%X\n", device,address));
 
     do {            
-
-#if defined(CONFIG_ARCH_MSM9615)
-        /* For synchronous read do not queue the request to async_task */
-        if ((request & HIF_READ) && (request & HIF_SYNCHRONOUS)) {
-            sdio_claim_host(device->func);
-            status = __HIFReadWrite(device, address, buffer, length, request, NULL);
-            sdio_release_host(device->func);
-            break;
-        }
-#endif
-
         if ((request & HIF_ASYNCHRONOUS) || (request & HIF_SYNCHRONOUS)){
             /* serialize all requests through the async thread */
             AR_DEBUG_PRINTF(ATH_DEBUG_TRACE, ("AR6000: Execution mode: %s\n", 

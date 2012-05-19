@@ -328,9 +328,7 @@ ar6000_ioctl_set_channelParams(struct net_device *dev, struct ifreq *rq)
     AR_SOFTC_DEV_T *arPriv = (AR_SOFTC_DEV_T *)ar6k_priv(dev);
     WMI_CHANNEL_PARAMS_CMD cmd, *cmdp;
     int ret = 0;
-    int i = 0;
     AR_SOFTC_T *ar = arPriv->arSoftc;
-    AR_SOFTC_DEV_T *arTempPriv = NULL;
   
 
     if (ar->arWmiReady == FALSE) {
@@ -366,16 +364,6 @@ ar6000_ioctl_set_channelParams(struct net_device *dev, struct ifreq *rq)
         ret = -EINVAL;
     }
  
-    for(i = 0;i < ar->arConfNumDev;i++){
-       arTempPriv = ar->arDev[i];
-       if (arTempPriv != arPriv){
-          if (((arTempPriv->phymode == WMI_11A_MODE) && (cmdp->phyMode != WMI_11A_MODE)) || (((arTempPriv->phymode != WMI_11A_MODE) && arTempPriv->phymode != WMI_11AG_MODE ) && (cmdp->phyMode == WMI_11A_MODE))){
-            ret = -EINVAL;
-            break;  
-           }
-       }  
-
-    }
     if (!ret &&
         (wmi_set_channelParams_cmd(arPriv->arWmi, cmdp->scanParam, cmdp->phyMode,
                                    cmdp->numChannels, cmdp->channelList)
@@ -3927,7 +3915,10 @@ int ar6000_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
             A_STATUS status = ar6000_check_connect_request(arPriv, TRUE);
             if( A_OK == status ) {
                 ret = ar6000_ap_mode_profile_commit(arPriv);
-            } else {
+            } else if (A_ERROR == status){
+                ret = -EINVAL;
+            }
+            else {
                 ret = 0;
             }
             break;

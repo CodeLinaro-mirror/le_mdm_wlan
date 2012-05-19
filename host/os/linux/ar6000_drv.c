@@ -8135,6 +8135,27 @@ ar6000_check_connect_request(AR_SOFTC_DEV_T *arPriv, A_UINT8 check_pending_statu
 
         if(arPriv == temp_priv) continue;
 
+        if(arPriv->arNetworkType == AP_NETWORK && temp_priv->arConnected) {
+            if(temp_priv->arNetworkType == AP_NETWORK) {
+                if(((temp_priv->phymode == WMI_11A_MODE) && (arPriv->phymode != WMI_11A_MODE) && (arPriv->phymode != WMI_11AG_MODE)) || 
+                    ((temp_priv->phymode != WMI_11A_MODE) && (arPriv->phymode == WMI_11A_MODE ))) {
+                    A_PRINTF("ar6000_check_connect_request: One or more concurrent devices"
+                                " conneted in different phy mode\n");
+                    ret_val = A_ERROR;
+                    break;
+                }
+            }
+            else if(temp_priv->arNetworkType == INFRA_NETWORK) {
+                if(((arPriv->phymode == WMI_11A_MODE) && !(IS_5G_CHANNEL(temp_priv->arBssChannel))) ||
+                    ((arPriv->phymode != WMI_11A_MODE && arPriv->phymode != WMI_11AG_MODE) && (IS_5G_CHANNEL(temp_priv->arBssChannel)))) {
+                    A_PRINTF("ar6000_check_connect_request: One or more concurrent devices"
+                                " conneted in different phy mode\n");
+                    ret_val = A_ERROR;
+                    break;
+                }
+            }
+        }
+
         if( check_pending_status ) {
             if( arPriv->arNextMode == AP_NETWORK )
             {
@@ -8269,10 +8290,13 @@ ar6000_ap_mode_profile_commit(AR_SOFTC_DEV_T *arPriv)
      * p.channel == 1 [Do ACS and choose 1, or 6]
      * p.channel == xxxx [No ACS, use xxxx freq]
      */
-    if (((arPriv->phymode != WMI_11AG_MODE) && (arPriv->phymode != WMI_11A_MODE)) && 
-                   (arPriv->arChannelHint >=5180 && arPriv->arChannelHint <= 5825)) {
+    if (((arPriv->phymode != WMI_11AG_MODE && arPriv->phymode != WMI_11A_MODE) && (IS_5G_CHANNEL(arPriv->arChannelHint))) ||
+        ((arPriv->phymode == WMI_11A_MODE) && !(IS_5G_CHANNEL(arPriv->arChannelHint)) && arPriv->arChannelHint)) {
+        A_PRINTF("ar6000_ap_mode_profile_commit: Channel hint not matching with phymode\n");
         arPriv->arChannelHint = 0;
+        return -EINVAL;  
     }
+
     if ((arPriv->arChannelHint == 0) && (ar->arAcsPolicy)) {
         p.channel = ar->arAcsPolicy;
     } else {

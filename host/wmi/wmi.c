@@ -366,6 +366,12 @@ wmi_init(void *devt, int devid)
     wmip->wmi_ht_cap[A_BAND_24GHZ].short_GI_20MHz = 1;
     wmip->wmi_ht_cap[A_BAND_5GHZ].short_GI_20MHz = 1;
 
+    wmip->wmi_ht_cap[A_BAND_24GHZ].max_ampdu_len_exp = 1;
+    wmip->wmi_ht_cap[A_BAND_5GHZ].max_ampdu_len_exp = 1;
+
+    wmip->wmi_ht_cap[A_BAND_5GHZ].short_GI_40MHz = 1;
+    wmip->wmi_ht_cap[A_BAND_5GHZ].chan_width_40M_supported = 1;
+
     wmip->wmi_dev_index = devid;
 
     wmip->wmi_user_ht[A_BAND_24GHZ] = 1;

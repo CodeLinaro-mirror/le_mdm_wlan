@@ -201,6 +201,8 @@ extern "C" {
 #define A_MAX_WOW_LISTEN_INTERVAL         300
 #define A_MAX_WOW_BMISS_TIME              4500
 
+#define IS_5G_CHANNEL(channel)   ((channel >= 5180 && channel <= 5825) ? TRUE : FALSE)
+
 enum {
     DRV_HB_CHALLENGE = 0,
     APP_HB_CHALLENGE
