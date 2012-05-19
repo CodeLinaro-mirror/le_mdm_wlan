@@ -8015,20 +8015,20 @@ ar6000_ap_handle_lte_freq(AR_SOFTC_T *ar, AR_SOFTC_DEV_T *arPriv, A_UINT16 lteFr
     /*
      * Current algorithm to convert LTE freq to WLAN freq
      *
-     * if 2500 <= f <=2520
-     *    bad_channel_set_to_be_avoided = [10, 11, 12, 13, 14]; 
+     * if 2496 <= f <= 2690
+     *    bad_channel_set_to_be_avoided = [10, 11, 12, 13, 14];
      * elseif 2300 <= f < 2350
-     *    bad_channel_set_to_be_avoided = [1,2]; 
+     *    bad_channel_set_to_be_avoided = [1, 2, 3, 4];
      * elseif 2350 <= f < 2370
-     *     bad_channel_set_to_be_avoided = [1,2,3,4,5,6]; 
+     *     bad_channel_set_to_be_avoided = [1,2,3,4,5,6];
      * elseif 2370 <= f <=2400
-     *     bad_channel_set_to_be_avoided = [1,2,3,4,5,6,7,8,9]; 
+     *     bad_channel_set_to_be_avoided = [1,2,3,4,5,6,7,8,9];
      * else
      *     bad_channel_set_to_be_avoided = []; end
      */
 
     /* Decide ACS policy based on LTE freq */
-    if(ar->lteFreq >= 2500 &&  ar->lteFreq <= 2520) {
+    if(ar->lteFreq >= 2496 &&  ar->lteFreq <= 2690) {
         ar->arAcsPolicy = AP_ACS_DISABLE_CH11;
     } else if(ar->lteFreq >= 2300 &&  ar->lteFreq < 2350) {
         ar->arAcsPolicy = AP_ACS_DISABLE_CH1;
