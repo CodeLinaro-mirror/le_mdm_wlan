@@ -169,7 +169,7 @@ extern void msm7x27a_wifi_power(bool on);
 #define plat_setup_power(ar, on, detect) msm7x27a_wifi_power(on) 
 #elif defined(CONFIG_MMC_MSM) && defined(CONFIG_ARCH_MSM9615)
 #define MSM9615_WLAN_CHIP_PWD_PIN               21
-#define MSM9615_WLAN_PM_ENABLE_PIN              2
+#define MSM9615_WLAN_PM_ENABLE_PIN              89 /* PM8018_GPIO_BASE + PM GPIO_2 - 1 */
 extern int msm9615_wifi_power(AR_SOFTC_T *ar, int on);
 #define plat_setup_power(ar, on, detect) msm9615_wifi_power(ar, on)
 #else
