@@ -1214,8 +1214,11 @@ ar6000_softmac_update(AR_SOFTC_T *ar, A_UCHAR *eeprom_data, size_t eeprom_size)
         ptr_mac[4] = random_mac[4] = random32() & 0xff;
         ptr_mac[5] = random_mac[5] = random32() & 0xff;
     }
-
+#if defined(CONFIG_ARCH_MSM9615)
+    if ((A_REQUEST_FIRMWARE(&softmac_entry, "ath6k/AR6003/hw2.1.1/softmac", ((struct device *)ar->osDevInfo.pOSDevice))) == 0)
+#else
     if ((A_REQUEST_FIRMWARE(&softmac_entry, "softmac", ((struct device *)ar->osDevInfo.pOSDevice))) == 0)
+#endif
     {
         A_CHAR *macbuf = A_MALLOC_NOWAIT(softmac_entry->size+1);
         if (macbuf) {
