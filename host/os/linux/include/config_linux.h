@@ -60,11 +60,13 @@ extern "C" {
 
 /* IP/TCP checksum offload */
 /* Checksum offload is currently not supported for 64 bit platforms */
+#ifndef CONFIG_ARCH_MSM9615
 #ifndef __LP64__
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,25)
 #define CONFIG_CHECKSUM_OFFLOAD
 #endif
 #endif /* __LP64__ */
+#endif
 
 #ifdef __cplusplus
 }

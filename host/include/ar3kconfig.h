@@ -29,6 +29,7 @@
 #ifndef AR3KCONFIG_H_
 #define AR3KCONFIG_H_
 
+#include <linux/interrupt.h>
 #include <net/bluetooth/bluetooth.h>
 #include <net/bluetooth/hci_core.h>
 
