@@ -60,5 +60,7 @@ void hif_register_tbl_attach(A_UINT32 hif_type)
     }
 }
 
+#ifdef EXPORT_HCI_BRIDGE_INTERFACE
 EXPORT_SYMBOL(targetdef);
 EXPORT_SYMBOL(hostdef);
+#endif

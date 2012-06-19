@@ -27,6 +27,7 @@
 /* PAL Transport driver for AR6003 */
 
 #include "ar6000_drv.h"
+#include <linux/interrupt.h>
 #include <net/bluetooth/bluetooth.h>
 #include <net/bluetooth/hci_core.h>
 #include <ar6k_pal.h>

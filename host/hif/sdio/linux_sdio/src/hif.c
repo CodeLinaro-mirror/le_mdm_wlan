@@ -33,6 +33,10 @@
 #include <linux/mmc/sdio.h>
 #include <linux/mmc/sd.h>
 #include <linux/kthread.h>
+
+#include <linux/module.h>
+#include <linux/moduleparam.h>
+
 #include "common_drv.h"
 #include "host_reg_table.h"
 
