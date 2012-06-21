@@ -520,6 +520,9 @@ wmi_set_apsd_buffered_traffic_cmd(struct wmi_t *wmip, A_UINT16 aid, A_UINT16 bit
 A_STATUS
 wmi_sta_bmiss_enhance_cmd(struct wmi_t *wmip, A_UINT8 enable);
 
+A_STATUS
+wmi_ap_set_idle_close_time(struct wmi_t *wmip, A_UINT32 time_val_sec);
+
 #ifdef __cplusplus
 }
 #endif

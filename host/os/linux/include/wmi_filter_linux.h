@@ -345,7 +345,8 @@ A_UINT8 xioctl_filter[] = {
 (0xFF),                                         /* AR6000_XIOCTL_GET_HT_CAP         197  */
 (XIOCTL_FILTER_P2P_SUBMODE | INFRA_NETWORK | AP_NETWORK), /* AR6000_XIOCTL_WMI_GET_P2P_IE  198 */
 (XIOCTL_FILTER_P2P_SUBMODE | INFRA_NETWORK | AP_NETWORK),  /*AR6000_XIOCTL_WMI_P2P_GET_OWN_INFO 199 */
-(0xFF),                                         /* AR6000_XIOCTL_WMI_LTE_FREQ                    187 */
+(0xFF),                                         /* AR6000_XIOCTL_WMI_LTE_FREQ                    200 */
+(0xFF),                                         /* AR6000_XIOCTL_WMI_IDLE_CLOSE_TIME             201 */
 };
 
 #endif /*_WMI_FILTER_LINUX_H_*/

@@ -5823,6 +5823,9 @@ ar6000_connect_event(AR_SOFTC_DEV_T *arPriv, WMI_CONNECT_EVENT *pEvt)
             arPriv->arBssChannel    = arPriv->arChannelHint;
             arPriv->arConnected     = TRUE;
 
+            A_MEMCPY(arPriv->arAp.ap_country_code, pEvt->u.ap_bss.unused,
+                     sizeof(arPriv->arAp.ap_country_code));
+
             /* Concurrency: Process the pending connect of the other virtual device(s)  */
             ar6000_check_hold_conn_status(arPriv, TRUE);
 
@@ -6276,7 +6279,11 @@ ar6000_disconnect_event(AR_SOFTC_DEV_T *arPriv, A_UINT8 reason, A_UINT8 *bssid,
 
     if(arPriv->arNetworkType & AP_NETWORK) {
         if(IS_MAC_BCAST(bssid)) {
+            A_UINT32 tmp_regCode;
+
+            tmp_regCode = arPriv->arRegCode;
             ar6000_ap_cleanup(arPriv);
+            arPriv->arRegCode = tmp_regCode;
 
             /* Concurrency: Process the pending connect of the other virtual device(s)  */
             ar6000_check_hold_conn_status(arPriv, FALSE);
@@ -8023,13 +8030,13 @@ ar6000_ap_handle_lte_freq(AR_SOFTC_T *ar, AR_SOFTC_DEV_T *arPriv, A_UINT16 lteFr
      * Current algorithm to convert LTE freq to WLAN freq
      *
      * if 2496 <= f <= 2690
-     *    bad_channel_set_to_be_avoided = [10, 11, 12, 13, 14];
+     *    bad_channel_set_to_be_avoided = [10, 11, 12, 13, 14]; 
      * elseif 2300 <= f < 2350
      *    bad_channel_set_to_be_avoided = [1, 2, 3, 4];
      * elseif 2350 <= f < 2370
-     *     bad_channel_set_to_be_avoided = [1,2,3,4,5,6];
+     *     bad_channel_set_to_be_avoided = [1,2,3,4,5,6]; 
      * elseif 2370 <= f <=2400
-     *     bad_channel_set_to_be_avoided = [1,2,3,4,5,6,7,8,9];
+     *     bad_channel_set_to_be_avoided = [1,2,3,4,5,6,7,8,9]; 
      * else
      *     bad_channel_set_to_be_avoided = []; end
      */
@@ -8214,6 +8221,18 @@ ar6000_check_connect_request(AR_SOFTC_DEV_T *arPriv, A_UINT8 check_pending_statu
                     arPriv->phymode = DEF_AP_WMODE_G;
                 }
             }
+
+            /* Copy station's regDomain to softAP interface */
+
+             if (temp_priv->arRegCode != arPriv->arRegCode) {
+
+                 A_MEMCPY(arPriv->arAp.ap_country_code,
+                          (A_UINT8 *)&temp_priv->arRegCode, 2);
+                 arPriv->arAp.ap_country_code[2]=COUNTRY_CODE_PRESENT;
+
+                 wmi_set_country(arPriv->arWmi,
+                                 arPriv->arAp.ap_country_code);
+             }
 
             /* User has set the channel for this interface */
             if(arPriv->arChannelHint) {
