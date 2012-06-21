@@ -304,8 +304,8 @@ typedef PREPACK struct {
     A_UINT32 cmac_psat;
     A_UINT16 cmac_olpc_pcdac;
     A_UINT16 cmac_psat_pcdac;
-    A_INT16  desiredScaleAddCCK;
-    A_INT16  desiredScaleAddQAM;
+    A_INT16  lineSlope;
+    A_INT16  lineVariance;
     A_UINT16 psatParm;
     A_UINT8  reserved[2];
 } POSTPACK OLPCGAIN_THERM_DUPLET;

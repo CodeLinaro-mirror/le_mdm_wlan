@@ -76,6 +76,9 @@ extern "C" {
 #define IBSS_MAX_NUM_STA          8
 #endif
 
+#define COUNTRY_CODE_PRESENT      0x80
+#define SPACE                     0x20
+
 #define WMI_MODE_MAX              8
 #define WMI_MAX_RATE_MASK         2
 #define WMI_NETWORK_TYPE(networkType) ((networkType) & 0x000F)         
@@ -568,7 +571,8 @@ typedef enum {
     WMI_P2P_SDPD_TX_CMDID, /* F05C */
     WMI_P2P_STOP_SDPD_CMDID,
     WMI_P2P_CANCEL_CMDID,
-    WMI_STA_BMISS_ENHANCE_CMDID,    
+    WMI_STA_BMISS_ENHANCE_CMDID,   
+    WMI_AP_SET_IDLE_CLOSE_TIME_CMDID,
 
 } WMI_COMMAND_ID;
 
@@ -2249,7 +2253,9 @@ typedef enum {
     WMI_ACS_EVENTID,   
     WMI_REPORT_WMM_PARAMS_EVENTID,
     WMI_STORERECALL_STORE_EVENTID,
-    
+
+    /* AP idle close time event */
+    WMI_AP_IDLE_CLOSE_TIMEOUT_EVENTID,
 } WMI_EVENT_ID;
 
 typedef enum {
@@ -3879,6 +3885,10 @@ typedef PREPACK struct {
 typedef PREPACK struct {
     A_UINT16    freq;
 } POSTPACK WMI_LTE_FREQ_CMD;
+
+typedef PREPACK struct {
+    A_UINT32    time_val_sec;
+} POSTPACK  WMI_AP_IDLE_CLOSE_TIME_CMD;
 
 /*
  * These constants are used with A_WLAN_BAND_SET.

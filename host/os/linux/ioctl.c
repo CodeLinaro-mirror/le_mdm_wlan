@@ -363,7 +363,7 @@ ar6000_ioctl_set_channelParams(struct net_device *dev, struct ifreq *rq)
     {
         ret = -EINVAL;
     }
- 
+
     if (!ret &&
         (wmi_set_channelParams_cmd(arPriv->arWmi, cmdp->scanParam, cmdp->phyMode,
                                    cmdp->numChannels, cmdp->channelList)
@@ -4481,7 +4481,19 @@ int ar6000_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
             } 
             break;
         }
+        case AR6000_XIOCTL_WMI_AP_IDLE_CLOSE_TIME:
+        {
+            WMI_AP_IDLE_CLOSE_TIME_CMD cmd;
 
+            if (ar->arWmiReady == FALSE) {
+                ret = -EIO;
+            } else if (copy_from_user(&cmd, userdata, sizeof(WMI_AP_IDLE_CLOSE_TIME_CMD))) {
+                ret = -EFAULT;
+            } else  {
+                wmi_ap_set_idle_close_time(arPriv->arWmi, cmd.time_val_sec);
+            } 
+            break;
+        }
         default:
             ret = -EOPNOTSUPP;
     }
