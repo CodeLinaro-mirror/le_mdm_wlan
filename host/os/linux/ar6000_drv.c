@@ -167,6 +167,8 @@ A_BOOL avail_ev_called=FALSE;
 
 #if defined(CONFIG_MMC_MSM) && defined(CONFIG_ARCH_MSM7X27) && defined(CONFIG_MSM_SOC_REV_A)
 unsigned int refClock = 19200000;
+#elif defined(CONFIG_MMC_MSM) && defined(CONFIG_ARCH_MSM9615) && defined(ATH_AR6K_EXT_PMIC_CLK)
+unsigned int refClock = 19200000;
 #else
 unsigned int refClock = 26000000;
 #endif
