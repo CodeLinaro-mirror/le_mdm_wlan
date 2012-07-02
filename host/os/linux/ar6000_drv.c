@@ -6205,8 +6205,6 @@ ar6000_ap_cleanup(AR_SOFTC_DEV_T *arPriv)
     }
     A_MUTEX_UNLOCK(&arAp->mcastpsqLock);
     arPriv->arConnected = FALSE;
-    arPriv->arBssChannel = 0;
-    arPriv->arChannelHint = 0;
     arPriv->arTxPwr = 0;
     arPriv->arTxPwrSet = FALSE;
 }
@@ -6284,6 +6282,12 @@ ar6000_disconnect_event(AR_SOFTC_DEV_T *arPriv, A_UINT8 reason, A_UINT8 *bssid,
             A_UINT32 tmp_regCode;
 
             tmp_regCode = arPriv->arRegCode;
+            if(protocolReasonStatus != AP_DISCONNECT_STA_ROAM) {
+                arPriv->arBssChannel = 0;
+                arPriv->arChannelHint = 0;
+            } else {
+                arPriv->is_sta_roaming = TRUE;
+            }
             ar6000_ap_cleanup(arPriv);
             arPriv->arRegCode = tmp_regCode;
 
@@ -8161,15 +8165,6 @@ ar6000_check_connect_request(AR_SOFTC_DEV_T *arPriv, A_UINT8 check_pending_statu
                     break;
                 }
             }
-            else if(temp_priv->arNetworkType == INFRA_NETWORK) {
-                if(((arPriv->phymode == WMI_11A_MODE) && !(IS_5G_CHANNEL(temp_priv->arBssChannel))) ||
-                    ((arPriv->phymode != WMI_11A_MODE && arPriv->phymode != WMI_11AG_MODE) && (IS_5G_CHANNEL(temp_priv->arBssChannel)))) {
-                    A_PRINTF("ar6000_check_connect_request: One or more concurrent devices"
-                                " conneted in different phy mode\n");
-                    ret_val = A_ERROR;
-                    break;
-                }
-            }
         }
 
         if( check_pending_status ) {
@@ -8215,8 +8210,13 @@ ar6000_check_connect_request(AR_SOFTC_DEV_T *arPriv, A_UINT8 check_pending_statu
            (arPriv->arNextMode == AP_NETWORK)) {
             A_UINT8    prev_phy_mode = arPriv->phymode;
 
+            if(arPriv->is_sta_roaming) {
+                arPriv->arChannelHint = 0;
+                arPriv->is_sta_roaming  = FALSE;
+            }
             if (!(((arPriv->arChannelHint >= 5180) && (temp_priv->arBssChannel >= 5180)) ||
-                  ((arPriv->arChannelHint < 5180) && (temp_priv->arBssChannel < 5180)))) {
+                  ((arPriv->arChannelHint < 5180) && (temp_priv->arBssChannel < 5180))) ||
+                   (arPriv->arChannelHint == 0)) {
                 if (arPriv->arPhyCapability == WMI_11NAG_CAPABILITY){
                     arPriv->phymode = DEF_AP_WMODE_AG;
                 } else {
@@ -8435,6 +8435,7 @@ ar6000_connect_to_ap(AR_SOFTC_DEV_T *arPriv)
 A_STATUS
 ar6000_disconnect(AR_SOFTC_DEV_T *arPriv)
 {
+    AR_SOFTC_T *ar = arPriv->arSoftc;
     if ((arPriv->arConnected == TRUE) || (arPriv->arSta.arConnectPending == TRUE)) {
         wmi_disconnect_cmd(arPriv->arWmi);
         /*
@@ -8443,6 +8444,7 @@ ar6000_disconnect(AR_SOFTC_DEV_T *arPriv)
          */
         arPriv->arSta.arConnectPending = FALSE;
     }
+    ar->arHoldConnection &= ~(1 << arPriv->arDeviceIndex);
 
     return A_OK;
 }

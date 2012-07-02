@@ -782,6 +782,7 @@ typedef struct ar6_softc_dev {
     A_BOOL                  sleep_mode_cmd_completed;
     wait_queue_head_t       sleep_mode_cmd_completed_event;
 #endif
+    A_BOOL                  is_sta_roaming;
 }AR_SOFTC_DEV_T;
 
 #if LINUX_VERSION_CODE < KERNEL_VERSION(2,6,0)
