@@ -5825,7 +5825,7 @@ ar6000_connect_event(AR_SOFTC_DEV_T *arPriv, WMI_CONNECT_EVENT *pEvt)
             arPriv->arBssChannel    = arPriv->arChannelHint;
             arPriv->arConnected     = TRUE;
 
-            A_MEMCPY(arPriv->arAp.ap_country_code, pEvt->u.ap_bss.unused,
+            A_MEMCPY(arPriv->arAp.ap_country_code, pEvt->u.ap_sta.unused,
                      sizeof(arPriv->arAp.ap_country_code));
 
             /* Concurrency: Process the pending connect of the other virtual device(s)  */
