@@ -190,6 +190,7 @@ static void ar6000_wow_resume(AR_SOFTC_T *ar)
             }
             ar6k_send_asleep_event_to_app(arPriv, FALSE);
             AR_DEBUG_PRINTF(ATH_DEBUG_PM, ("Resume WoW successfully\n"));
+	    ar->isHostAsleep = 0;
         } else {
             AR_DEBUG_PRINTF(ATH_DEBUG_PM, ("WoW does not invoked. skip resume"));
         }
