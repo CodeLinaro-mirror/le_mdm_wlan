@@ -667,6 +667,7 @@ typedef struct ar6_softc {
     A_BOOL                  IsdelbaTimerInitialized;
     A_UINT8                 delbaState;
     A_UINT16                lteFreq;
+    A_UINT8                 isHostAsleep;
 } AR_SOFTC_T;
 
 typedef struct ar6_softc_ap {

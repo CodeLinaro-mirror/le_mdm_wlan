@@ -381,6 +381,40 @@ static void SeekCredits(COMMON_CREDIT_STATE_INFO *pCredInfo,
             pCurEpDist = pCurEpDist->pPrev;
         }
 
+
+        if ((pCredInfo->CurrentFreeCredits < pEPDist->TxCreditsSeek) &&
+            (pEPDist->TxCreditsAssigned < pEPDist->TxCreditsNorm)) {
+            /* we don't have enough in the free pool, try taking away some unused credits from high priority services
+             *
+             * The rule for taking away credits:
+             *   1. It's ok to take away from higher priority service as long as you take only part of what is unused.
+             *   2. Only take what is allocated above the minimum (never starve an endpoint completely)
+             *   3. Only take what you need.
+             *
+             * */
+             /* Go towards higher  priority */
+             pCurEpDist = pEPDist->pPrev;
+
+             /* if my priority is BK and previous one is BE then I can grab credits from it */
+             if (pCurEpDist && (pCurEpDist->ServiceID == WMI_DATA_BE_SVC && pEPDist->ServiceID == WMI_DATA_BK_SVC)) {
+                 /* calculate how many we need so far */
+                 need = pEPDist->TxCreditsSeek - pCredInfo->CurrentFreeCredits;
+                 /* try to take away half of what is not being used by the EP */
+                 need = min(pCurEpDist->TxCredits/2, need);
+                 if ((need > 0) && ((pCurEpDist->TxCreditsAssigned - need) >= pCurEpDist->TxCreditsMin)) {
+                     /* the current one has been allocated more than it's minimum and it
+                      * has enough credits assigned above it's minimum to fullfill our need
+                      * try to take away just enough to fullfill our need */
+
+                     ReduceCredits(pCredInfo,
+                                   pCurEpDist,
+                                   pCurEpDist->TxCreditsAssigned - need);
+
+                 }
+
+                 pCurEpDist = pCurEpDist->pPrev;
+             }
+        }
             /* return what we can get */
         credits = min(pCredInfo->CurrentFreeCredits,pEPDist->TxCreditsSeek);
 

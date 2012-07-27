@@ -2410,6 +2410,8 @@ ar6000_avail_ev(void *context, void *hif_handle)
     ar->IsdelbaTimerInitialized = FALSE;
     A_INIT_TIMER (&ar->delbaTimer, delba_timer_callback, ar); 
 
+    ar->isHostAsleep = 0;
+
     INIT_HTC_PACKET_QUEUE(&ar->amsdu_rx_buffer_queue);
     /*
      * If requested, perform some magic which requires no cooperation from
@@ -8058,6 +8060,7 @@ ar6000_ap_handle_lte_freq(AR_SOFTC_T *ar, AR_SOFTC_DEV_T *arPriv, A_UINT16 lteFr
         ar->arAcsPolicy = AP_ACS_DISABLE_CH1_6;
     } else if (ar->lteFreq) {
         A_PRINTF("WLAN: LTE_FREQ Out of range\n");
+        ar->lteFreq = 0;
     } else {
         ar->arAcsPolicy = 0;
         A_PRINTF("WLAN: LTE_FREQ Disabled\n");
@@ -8272,6 +8275,11 @@ ar6000_ap_mode_profile_commit(AR_SOFTC_DEV_T *arPriv)
     AR_SOFTC_T *ar = arPriv->arSoftc;
     WMI_CONNECT_CMD p;
     unsigned long  flags;
+
+    if (ar->isHostAsleep != 0) {
+        A_PRINTF("Cannot commit while host is in sleep mode!!!\n");
+        return -EOPNOTSUPP;
+    }
 
     /* No change in AP's profile configuration */
     if(arPriv->ap_profile_flag==0) {

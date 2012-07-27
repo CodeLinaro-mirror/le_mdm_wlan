@@ -3650,7 +3650,13 @@ int ar6000_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
                                 &setHostSleepMode) != A_OK)
                 {
                     ret = -EIO;
-                }
+                } else {
+		    if (setHostSleepMode.asleep) {
+		        ar->isHostAsleep = 1;
+	            } else {
+		        ar->isHostAsleep = 0;
+	            }
+		}
             }
             break;
         }
