@@ -3841,6 +3841,8 @@ ar6000_data_tx(struct sk_buff *skb, struct net_device *dev)
                         /* Free the SKB outside the lock */
                         if (skb_to_drop != NULL) {
                             A_NETBUF_FREE(skb_to_drop);
+                            AR6000_STAT_INC(arPriv, tx_dropped);
+                            AR6000_STAT_INC(arPriv, tx_aborted_errors);
                         }
 
                         /* If this is the first Mcast pkt getting queued
@@ -3938,6 +3940,8 @@ ar6000_data_tx(struct sk_buff *skb, struct net_device *dev)
                                 /* Free the SKB outside the lock */
                                 if (skb_to_drop != NULL) {
                                     A_NETBUF_FREE(skb_to_drop);
+                                    AR6000_STAT_INC(arPriv, tx_dropped);
+                                    AR6000_STAT_INC(arPriv, tx_aborted_errors);
                                 }
 
                                 /* If this is the first pkt getting queued
@@ -3976,6 +3980,8 @@ ar6000_data_tx(struct sk_buff *skb, struct net_device *dev)
                                 /* Free the SKB outside the lock */
                                 if (skb_to_drop != NULL) {
                                     A_NETBUF_FREE(skb_to_drop);
+                                    AR6000_STAT_INC(arPriv, tx_dropped);
+                                    AR6000_STAT_INC(arPriv, tx_aborted_errors);
                                 }
                                 isPsqEmpty = A_NETBUF_QUEUE_EMPTY(&conn->psq);
                                 A_NETBUF_ENQUEUE(&conn->psq, skb);

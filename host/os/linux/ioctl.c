@@ -1734,7 +1734,7 @@ int ar6000_xioctl_dump_htccredit(AR_SOFTC_DEV_T *arPriv)
                 return -ENOMEM;
             }
 
-            for (i = 0; i < 5; i++) {
+            for (i = 0; i < 6; i++) {
                 if (HTCGetEndpointStatistics(ar->arHtcTarget,
                                              i,
                                              HTC_EP_STAT_SAMPLE_AND_CLEAR,
