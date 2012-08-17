@@ -63,6 +63,10 @@ struct platform_device *g_pdev = NULL;
 #include <linux/gpio.h>
 #include <linux/regulator/consumer.h>
 #include <mach/msm_xo.h>
+
+int wlan_reset_gpio = MSM9615_WLAN_CHIP_PWD_PIN;
+
+module_param(wlan_reset_gpio, int, 0644);
 #endif
 
 #if PLAT_WOW_GPIO_PIN
@@ -750,8 +754,8 @@ fail:
 }
 
 static struct gpio wifi_gpios[] = {
-    { MSM9615_WLAN_PM_ENABLE_PIN, GPIOF_OUT_INIT_LOW, "wlan_pm_enable" },
     { MSM9615_WLAN_CHIP_PWD_PIN, GPIOF_OUT_INIT_LOW, "wlan_chip_pwd_l" },
+    { MSM9615_WLAN_PM_ENABLE_PIN, GPIOF_OUT_INIT_LOW, "wlan_pm_enable" },
 #ifdef ATH_AR6K_EXT_PMIC_CLK
     { MSM9615_WLAN_CLK_PWR_REQ, GPIOF_OUT_INIT_LOW, "wlan_clk_pwr_req" },
 #endif /* ATH_AR6K_EXT_PMIC_CLK */
@@ -761,7 +765,8 @@ int msm9615_wifi_power(AR_SOFTC_T *ar, int on)
 {
     int rc = 0;
 
-    AR_DEBUG_PRINTF(ATH_DEBUG_PM, ("msm9615_wifi_power: %s\n", on ? "on" : "off"));
+    AR_DEBUG_PRINTF(ATH_DEBUG_PM, ("msm9615_wifi_power: %s, WLAN_RESET_N: %d\n",
+                on ? "on" : "off", wlan_reset_gpio));
 
     if (on) {
         rc = msm9615_wifi_power_up(regulator_table, ARRAY_SIZE(regulator_table));
@@ -770,6 +775,11 @@ int msm9615_wifi_power(AR_SOFTC_T *ar, int on)
             AR_DEBUG_PRINTF(ATH_DEBUG_ERR, ("msm9615_wifi_power: Power UP failed!!!\n"));
             goto power_up_fail;
         }
+
+        /* Update the WLAN_RESET_N GPIO number passed as part of module
+         * parameter
+         */
+        wifi_gpios[0].gpio = wlan_reset_gpio;
 
         rc = gpio_request_array(wifi_gpios, ARRAY_SIZE(wifi_gpios));
 
@@ -791,7 +801,7 @@ int msm9615_wifi_power(AR_SOFTC_T *ar, int on)
 
         gpio_set_value(MSM9615_WLAN_PM_ENABLE_PIN, 1);
         A_MDELAY(100);
-        gpio_set_value(MSM9615_WLAN_CHIP_PWD_PIN, 1);
+        gpio_set_value(wlan_reset_gpio, 1);
 
 #ifdef ATH_AR6K_EXT_PMIC_CLK
         gpio_set_value(MSM9615_WLAN_CLK_PWR_REQ, 1);
@@ -812,7 +822,7 @@ int msm9615_wifi_power(AR_SOFTC_T *ar, int on)
         xo_handle = NULL;
         gpio_set_value(MSM9615_WLAN_CLK_PWR_REQ, 0);
 #endif
-        gpio_set_value(MSM9615_WLAN_CHIP_PWD_PIN, 0);
+        gpio_set_value(wlan_reset_gpio, 0);
         gpio_set_value(MSM9615_WLAN_PM_ENABLE_PIN, 0);
 
         gpio_free_array(wifi_gpios, ARRAY_SIZE(wifi_gpios));
@@ -828,7 +838,7 @@ xo_mode_vote_fail:
     xo_handle = NULL;
 
     gpio_set_value(MSM9615_WLAN_CLK_PWR_REQ, 0);
-    gpio_set_value(MSM9615_WLAN_CHIP_PWD_PIN, 0);
+    gpio_set_value(wlan_reset_gpio, 0);
     gpio_set_value(MSM9615_WLAN_PM_ENABLE_PIN, 0);
 
 xo_get_fail:
