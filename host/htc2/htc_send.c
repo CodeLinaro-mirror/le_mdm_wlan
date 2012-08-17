@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2007-2010, Code Aurora Forum
+// Copyright (c) 2007-2012, Code Aurora Forum
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
@@ -387,8 +387,16 @@ static void HTCIssueSendBundle(HTC_ENDPOINT      *pEndpoint,
                         creditPad = creditRemainder;
                     }
 
-                        /* now check to see if we can indicate padding in the HTC header */
+                    /* now check to see if we can indicate padding in the HTC header */
+#ifdef CONFIG_ARCH_MSM9615
+                    /* Even though creditPad is passed to firmware through HTC
+                     * Frame header, firmware ignores the creditPad. This
+                     * change is done to support packet bundling even if the
+                     * packets sizes are lower. Bundling improves overall throughput */
+                    if (creditPad > 0) {
+#else
                     if ((creditPad > 0) && (creditPad <= 255)) {
+#endif
                             /* adjust the transferlength of this packet with the new credit padding */
                         transferLength += creditPad;
                     } else {
