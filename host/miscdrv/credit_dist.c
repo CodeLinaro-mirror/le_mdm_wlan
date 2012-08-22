@@ -381,9 +381,8 @@ static void SeekCredits(COMMON_CREDIT_STATE_INFO *pCredInfo,
             pCurEpDist = pCurEpDist->pPrev;
         }
 
-
         if ((pCredInfo->CurrentFreeCredits < pEPDist->TxCreditsSeek) &&
-            (pEPDist->TxCreditsAssigned < pEPDist->TxCreditsNorm)) {
+                (pEPDist->TxCreditsAssigned < pEPDist->TxCreditsNorm)) {
             /* we don't have enough in the free pool, try taking away some unused credits from high priority services
              *
              * The rule for taking away credits:
@@ -392,30 +391,34 @@ static void SeekCredits(COMMON_CREDIT_STATE_INFO *pCredInfo,
              *   3. Only take what you need.
              *
              * */
-             /* Go towards higher  priority */
-             pCurEpDist = pEPDist->pPrev;
+            /* Go towards higher  priority */
+            pCurEpDist = pEPDist->pPrev;
 
-             /* if my priority is BK and previous one is BE then I can grab credits from it */
-             if (pCurEpDist && (pCurEpDist->ServiceID == WMI_DATA_BE_SVC && pEPDist->ServiceID == WMI_DATA_BK_SVC)) {
-                 /* calculate how many we need so far */
-                 need = pEPDist->TxCreditsSeek - pCredInfo->CurrentFreeCredits;
-                 /* try to take away half of what is not being used by the EP */
-                 need = min(pCurEpDist->TxCredits/2, need);
-                 if ((need > 0) && ((pCurEpDist->TxCreditsAssigned - need) >= pCurEpDist->TxCreditsMin)) {
-                     /* the current one has been allocated more than it's minimum and it
-                      * has enough credits assigned above it's minimum to fullfill our need
-                      * try to take away just enough to fullfill our need */
+            /* work backwards until we hit the top priority */
+            while (pCurEpDist != NULL) {
+                /* calculate how many we need so far */
+                need = pEPDist->TxCreditsSeek - pCredInfo->CurrentFreeCredits;
+                /* try to take away half of what is not being used by the EP */
+                need = min(pCurEpDist->TxCredits/2, need);
+                if ((need > 0) && ((pCurEpDist->TxCreditsAssigned - need) >= pCurEpDist->TxCreditsMin)) {
+                    /* the current one has been allocated more than it's minimum and it
+                     * has enough credits assigned above it's minimum to fullfill our need
+                     * try to take away just enough to fullfill our need */
 
-                     ReduceCredits(pCredInfo,
-                                   pCurEpDist,
-                                   pCurEpDist->TxCreditsAssigned - need);
+                    ReduceCredits(pCredInfo,
+                            pCurEpDist,
+                            pCurEpDist->TxCreditsAssigned - need);
 
-                 }
+                    if (pCredInfo->CurrentFreeCredits >= pEPDist->TxCreditsSeek) {
+                        /* we have enough */
+                        break;
+                    }
+                }
 
-                 pCurEpDist = pCurEpDist->pPrev;
-             }
+                pCurEpDist = pCurEpDist->pPrev;
+            }
         }
-            /* return what we can get */
+        /* return what we can get */
         credits = min(pCredInfo->CurrentFreeCredits,pEPDist->TxCreditsSeek);
 
     } while (FALSE);
