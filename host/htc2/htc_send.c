@@ -393,7 +393,7 @@ static void HTCIssueSendBundle(HTC_ENDPOINT      *pEndpoint,
                      * Frame header, firmware ignores the creditPad. This
                      * change is done to support packet bundling even if the
                      * packets sizes are lower. Bundling improves overall throughput */
-                    if (creditPad > 0) {
+                    if (creditPad > 0 && transferLength >= HTC_MIN_HTC_PKT_LEN_TO_BUNDLE) {
 #else
                     if ((creditPad > 0) && (creditPad <= 255)) {
 #endif

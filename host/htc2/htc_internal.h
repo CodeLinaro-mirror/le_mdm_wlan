@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2007-2010, Code Aurora Forum
+// Copyright (c) 2007-2012, Code Aurora Forum
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
@@ -56,6 +56,10 @@ extern "C" {
 
 #define HTC_HOST_MAX_MSG_PER_BUNDLE        8
 #define HTC_MIN_HTC_MSGS_TO_BUNDLE         2
+
+#ifdef CONFIG_ARCH_MSM9615
+#define HTC_MIN_HTC_PKT_LEN_TO_BUNDLE      512
+#endif
 
 /* packet flags */
 
