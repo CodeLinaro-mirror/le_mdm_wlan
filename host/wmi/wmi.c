@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, Code Aurora Forum
+// Copyright (c) 2004-2012, Code Aurora Forum
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
@@ -3437,6 +3437,22 @@ wmi_addKey_cmd(struct wmi_t *wmip, A_UINT8 keyIndex, CRYPTO_TYPE keyType,
     void *osbuf;
     WMI_ADD_CIPHER_KEY_CMD *cmd;
     A_STATUS status;
+
+#ifdef CONFIG_ARCH_MSM9615
+    /*
+     * This change is to fix a data stall issue when FTP data transfers are
+     * done with 10 connected stations in WPA/WPA2 security mode for long
+     * hours like 30 hours. Data stall was happening during GTK rekey. As part
+     * of group key plumb, SYNC commands are sent to pause the transmit queues.
+     * In corner cases (After 10 to 15 hours may be because of low credits)
+     * paused queues are not resumed again causing data stall.
+     * Now this change is made not to send the SYNC command to pause the
+     * TX queues. With this change test ran for more than 45 hours.
+     */
+
+    sync_flag = NO_SYNC_WMIFLAG;
+#endif
+
 
     if ((keyIndex > WMI_MAX_KEY_INDEX) || (keyLength > WMI_MAX_KEY_LEN) ||
             (keyMaterial == NULL))
