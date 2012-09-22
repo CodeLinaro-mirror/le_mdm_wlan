@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, Code Aurora Forum
+// Copyright (c) 2004-2012, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
@@ -304,6 +304,9 @@ A_STATUS wmi_set_keepalive_cmd(struct wmi_t *wmip, A_UINT8 keepaliveInterval);
 
 A_STATUS wmi_set_appie_cmd(struct wmi_t *wmip, A_UINT8 mgmtFrmType,
                            A_UINT8 ieLen,A_UINT8 *ieInfo);
+
+A_STATUS wmi_send_action_frame_cmd(struct wmi_t *wmip, A_UINT16 ieLen,
+                                       A_UINT8 *ieInfo);
 
 A_STATUS wmi_set_halparam_cmd(struct wmi_t *wmip, A_UINT8 *cmd, A_UINT16 dataLen);
 

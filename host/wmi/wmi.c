@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2012, Code Aurora Forum
+// Copyright (c) 2004-2012, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
@@ -1411,6 +1411,13 @@ wmi_control_rx(struct wmi_t *wmip, void *osbuf)
         case WMI_AP_IDLE_CLOSE_TIMEOUT_EVENTID:
             A_PRINTF("WMI_AP_IDLE_CLOSE_TIMEOUT_EVENTID\n");
             break;
+
+#ifdef HS20_ENABLE
+        case WMI_HS20_RX_EVENTID:
+            AR_DEBUG_PRINTF(ATH_DEBUG_INFO, ("Received HS2.0 RX Event, Len = %d", len));
+            A_WMI_SEND_GENERIC_EVENT_TO_APP(wmip->wmi_devt, id, datap, len);
+            break;
+#endif
 
         default:
             A_DPRINTF(DBG_WMI|DBG_ERROR,
@@ -6411,6 +6418,38 @@ wmi_set_appie_cmd(struct wmi_t *wmip, A_UINT8 mgmtFrmType, A_UINT8 ieLen,
 
     return status;
 }
+
+#ifdef HS20_ENABLE
+A_STATUS
+wmi_send_action_frame_cmd(struct wmi_t *wmip, A_UINT16 ieLen, A_UINT8 *ieInfo)
+{
+    void *osbuf;
+    WMI_SEND_ACTION_CMD *cmd;
+    A_STATUS status;
+    A_UINT16 cmdLen;
+
+    cmdLen = sizeof(*cmd) + ieLen - 1;
+    osbuf = A_NETBUF_ALLOC(cmdLen);
+    if (osbuf == NULL) {
+        return A_NO_MEMORY;
+    }
+
+    A_NETBUF_PUT(osbuf, cmdLen);
+
+    cmd = (WMI_SEND_ACTION_CMD *)(A_NETBUF_DATA(osbuf));
+    A_MEMZERO(cmd, cmdLen);
+
+    A_MEMCPY(cmd->ieInfo, ieInfo, cmdLen);
+
+    status = wmi_cmd_send(wmip, osbuf, WMI_SEND_HS20_ACTION_CMDID, NO_SYNC_WMIFLAG);
+
+    if (status != A_OK) {
+        A_NETBUF_FREE(osbuf);
+    }
+
+    return status;
+}
+#endif /* HS20_ENABLE */
 
 A_STATUS
 wmi_set_halparam_cmd(struct wmi_t *wmip, A_UINT8 *cmd, A_UINT16 dataLen)

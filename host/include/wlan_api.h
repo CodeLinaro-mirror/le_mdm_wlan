@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, Code Aurora Forum
+// Copyright (c) 2004-2012, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
@@ -57,6 +57,10 @@ struct ieee80211_common_ie {
     A_UINT8     *ie_wsc;
     A_UINT8     *ie_htcap;
     A_UINT8     *ie_htop;
+#ifdef HS20_ENABLE
+    A_UINT8     *ie_hs20;
+    A_UINT8     *ie_extcap;
+#endif
 #ifdef WAPI_ENABLE
     A_UINT8     *ie_wapi;
 #endif
