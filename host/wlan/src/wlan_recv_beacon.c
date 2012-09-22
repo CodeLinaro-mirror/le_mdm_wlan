@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, Code Aurora Forum
+// Copyright (c) 2004-2012, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
@@ -73,6 +73,13 @@ iswmmoui(const A_UINT8 *frm)
     return frm[1] > 3 && LE_READ_4(frm+2) == ((WMM_OUI_TYPE<<24)|WMM_OUI);
 }
 
+#ifdef HS20_ENABLE
+static int __inline
+ishs20oui(const A_UINT8 *frm)
+{
+    return frm[1] > 3 && LE_READ_4(frm+2) == ((HS20_INDICATION_OUI_TYPE<<24)|WFA_OUI);
+}
+#endif
 /* unused functions for now */
 #if 0
 static int __inline
@@ -183,6 +190,11 @@ wlan_parse_beacon(A_UINT8 *buf, int framelen, struct ieee80211_common_ie *cie)
             cie->ie_wapi = frm;
             break;
 #endif
+#ifdef HS20_ENABLE
+        case IEEE80211_ELEMID_EXT_CAP:
+            cie->ie_extcap= frm;
+            break;
+#endif
         case IEEE80211_ELEMID_VENDOR:
             if (iswpaoui(frm)) {
                 cie->ie_wpa = frm;
@@ -193,6 +205,11 @@ wlan_parse_beacon(A_UINT8 *buf, int framelen, struct ieee80211_common_ie *cie)
             } else if(iswscoui(frm)) {
                 cie->ie_wsc = frm;
             }
+#ifdef HS20_ENABLE
+            else if(ishs20oui(frm)) {
+                cie->ie_hs20 = frm;
+            }
+#endif
             break;
         default:
             break;

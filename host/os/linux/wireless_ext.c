@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, Code Aurora Forum
+// Copyright (c) 2004-2012, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 //
@@ -438,6 +438,40 @@ ar6000_scan_node(void *arg, bss_t *ni)
     }
 #endif /* WAPI_ENABLE */
 
+#ifdef HS20_ENABLE
+    if (cie->ie_hs20 != NULL) {
+        static const char hs20_leader[] = "hs20_ie=";
+        data_len = (sizeof(hs20_leader) - 1) + ((cie->ie_hs20[1] + 2) * 2) + IW_EV_POINT_LEN;
+        if ((end_buf - current_ev) > data_len) {
+            A_MEMZERO(&iwe, sizeof(iwe));
+            iwe.cmd = IWEVCUSTOM;
+            iwe.u.data.length = encode_ie(buf, sizeof(buf), cie->ie_hs20,
+                                      cie->ie_hs20[1] + 2,
+                                      hs20_leader, sizeof(hs20_leader) - 1);
+            if (iwe.u.data.length != 0) {
+                current_ev = IWE_STREAM_ADD_POINT(param->info, current_ev,
+                                                  end_buf, &iwe, buf);
+            }
+        }
+        param->bytes_needed += data_len;
+    }
+    if (cie->ie_extcap != NULL) {
+        static const char extcap_leader[] = "extcap_ie=";
+        data_len = (sizeof(extcap_leader) - 1) + ((cie->ie_extcap[1] + 2) * 2) + IW_EV_POINT_LEN;
+        if ((end_buf - current_ev) > data_len) {
+            A_MEMZERO(&iwe, sizeof(iwe));
+            iwe.cmd = IWEVCUSTOM;
+            iwe.u.data.length = encode_ie(buf, sizeof(buf), cie->ie_extcap,
+                                      cie->ie_extcap[1] + 2,
+                                      extcap_leader, sizeof(extcap_leader) - 1);
+            if (iwe.u.data.length != 0) {
+                current_ev = IWE_STREAM_ADD_POINT(param->info, current_ev,
+                                                  end_buf, &iwe, buf);
+            }
+        }
+        param->bytes_needed += data_len;
+    }
+#endif
 #endif /* WIRELESS_EXT > 14 */
 
 #if WIRELESS_EXT >= 18
