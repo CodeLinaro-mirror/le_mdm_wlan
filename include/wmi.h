@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, Code Aurora Forum
+// Copyright (c) 2004-2012, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
@@ -573,6 +573,7 @@ typedef enum {
     WMI_P2P_CANCEL_CMDID,
     WMI_STA_BMISS_ENHANCE_CMDID,   
     WMI_AP_SET_IDLE_CLOSE_TIME_CMDID,
+    WMI_SEND_HS20_ACTION_CMDID,
 
 } WMI_COMMAND_ID;
 
@@ -2256,6 +2257,7 @@ typedef enum {
 
     /* AP idle close time event */
     WMI_AP_IDLE_CLOSE_TIMEOUT_EVENTID,
+    WMI_HS20_RX_EVENTID,
 } WMI_EVENT_ID;
 
 typedef enum {
@@ -2971,6 +2973,13 @@ typedef PREPACK struct {
     A_UINT8 ieLen;    /* Length  of the IE that should be added to the MGMT frame */
     A_UINT8 ieInfo[1];
 } POSTPACK WMI_SET_APPIE_CMD;
+
+/*
+ * Add Application specified IE to a management frame
+ */
+typedef PREPACK struct {
+    A_UINT8 ieInfo[1];
+} POSTPACK WMI_SEND_ACTION_CMD;
 
 /*
  * Notify the WSC registration status to the target
@@ -3816,6 +3825,11 @@ typedef PREPACK struct {
     A_UINT16 update_indic;
 //  Variable length TLV will be placed after the event  
 } POSTPACK WMI_P2P_SDPD_RX_EVENT;
+
+typedef PREPACK struct {
+    A_UINT16 tlv_length;
+//  Variable length TLV will be placed after the event
+} POSTPACK WMI_HS20_RX_EVENT;
 
 typedef PREPACK struct {
     A_UINT8    event_id;    /* event identifier  */
