@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, Code Aurora Forum
+// Copyright (c) 2004-2012, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
@@ -245,6 +245,9 @@ enum {
 #ifdef WAPI_ENABLE
     IEEE80211_ELEMID_WAPI       = 68,
 #endif
+#ifdef HS20_ENABLE
+    IEEE80211_ELEMID_EXT_CAP	= 127,
+#endif
     IEEE80211_ELEMID_TPC        = 150,
     IEEE80211_ELEMID_CCKM       = 156,
     IEEE80211_ELEMID_VENDOR     = 221,  /* vendor private */
@@ -284,6 +287,11 @@ enum {
 #define RSN_ASE_8021X_PSK       0x02
 
 #define RSN_CAP_PREAUTH         0x01
+
+#ifdef HS20_ENABLE
+#define HS20_INDICATION_OUI_TYPE 16
+#define WFA_OUI                  0x9a6f50
+#endif
 
 #define WMM_OUI                 0xf25000
 #define WMM_OUI_TYPE            0x02

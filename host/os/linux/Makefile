@@ -3,7 +3,7 @@
 #
 # <copyright file="makefile" company="Atheros">
 #    Copyright (c) 2005-2010 Atheros Corporation.  All rights reserved.
-# Copyright (c) 2012, Code Aurora Forum
+# Copyright (c) 2012, The Linux Foundation
 # All rights reserved.
 # Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 # 
@@ -50,7 +50,8 @@ EXTRA_CFLAGS += -DLINUX -D__KERNEL__ \
                 -DNO_SYNC_FLUSH  -DHTC_EP_STAT_PROFILING -DWLAN_HEADERS\
                 -DATH_AR6K_11N_SUPPORT \
                 -DSUPPORT_11N \
-		-DWAPI_ENABLE    #\
+                -DWAPI_ENABLE    \
+                -DHS20_ENABLE    #\
                 -DMULTIPLE_FRAMES_PER_INTERRUPT -DAR6000REV$(REV) \
                 -DBLOCK_TX_PATH_FLAG -DCHECKSUM_OFFLOAD \
 

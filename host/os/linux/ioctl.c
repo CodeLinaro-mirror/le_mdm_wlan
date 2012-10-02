@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, Code Aurora Forum
+// Copyright (c) 2004-2012, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 //
@@ -4500,6 +4500,34 @@ int ar6000_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
             } 
             break;
         }
+#ifdef HS20_ENABLE
+        case AR6000_XIOCTL_WMI_SEND_FRAME:
+        {
+            A_UINT8           appIeInfo[IEEE80211_APPIE_FRAME_MAX_LEN];
+            A_UINT16          ieLen;
+
+            if(ar->arWmiReady == FALSE) {
+                ret = -EIO;
+                goto ioctl_done;
+            }
+            get_user(ieLen, (A_UINT16 *)(userdata));
+
+            AR_DEBUG_PRINTF(ATH_DEBUG_INFO, ("HS20IE: Len-%d\n", ieLen));
+            if (ieLen > IEEE80211_APPIE_FRAME_MAX_LEN) {
+                ret = -EIO;
+                break;
+            }
+            if (copy_from_user(appIeInfo, userdata, ieLen)) {
+                ret = -EFAULT;
+            }
+
+            if (wmi_send_action_frame_cmd(arPriv->arWmi,
+                                 ieLen, appIeInfo) != A_OK) {
+                ret = -EIO;
+            }
+            break;
+        }
+#endif
         default:
             ret = -EOPNOTSUPP;
     }
