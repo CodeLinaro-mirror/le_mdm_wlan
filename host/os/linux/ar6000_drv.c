@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, Code Aurora Forum
+// Copyright (c) 2004-2012, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 //
@@ -6314,7 +6314,7 @@ ar6000_disconnect_event(AR_SOFTC_DEV_T *arPriv, A_UINT8 reason, A_UINT8 *bssid,
     }
 
     /*Skip DISCONNECT event for host intaitated Diconnect cmd*/
-    if(!arPriv->arSta.arHostDisconnect) {
+    if((!arPriv->arSta.arHostDisconnect) || (protocolReasonStatus != 0) ) {
         /* Send disconnect event to supplicant */
         A_MEMZERO(&wrqu, sizeof(wrqu));
         wrqu.addr.sa_family = ARPHRD_ETHER;
