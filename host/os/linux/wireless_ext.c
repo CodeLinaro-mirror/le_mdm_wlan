@@ -1399,6 +1399,23 @@ ar6000_ioctl_giwencode(struct net_device *dev,
 }
 
 #if WIRELESS_EXT >= 18
+static bool is_wpa_ie(const u8 *pos)
+{
+    return pos[0] == IEEE80211_ELEMID_VENDOR && pos[1] >= 4 &&
+        pos[2] == 0x00 && pos[3] == 0x50 &&
+        pos[4] == 0xf2 && pos[5] == 0x01;
+}
+static bool is_rsn_ie(const u8 *pos)
+{
+    return pos[0] == IEEE80211_ELEMID_RSN;
+}
+static bool is_wps_ie(const u8 *pos)
+{
+    return (pos[0] == IEEE80211_ELEMID_VENDOR &&
+        pos[1] >= 4 &&
+        pos[2] == 0x00 && pos[3] == 0x50 && pos[4] == 0xf2 &&
+        pos[5] == 0x04);
+}
 /*
  * SIOCSIWGENIE
  */
@@ -1411,8 +1428,9 @@ ar6000_ioctl_siwgenie(struct net_device *dev,
     AR_SOFTC_T     *ar     = arPriv->arSoftc;
     A_UCHAR *ie = extra;
     A_UINT16   ieLen = erq->length;
-    const A_UINT8 wfa_oui[] = { 0x00, 0x50, 0xf2, 0x04 };
-    const A_UINT8 wpa_oui[] = { 0x00, 0x50, 0xf2, 0x01 };
+    const A_UCHAR *pos;
+    A_UCHAR *buf = NULL;
+    int len = 0;
 
     if (ar->arWmiReady == FALSE || ar->arWlanState == WLAN_DISABLED) {
         return -EIO;
@@ -1430,28 +1448,34 @@ ar6000_ioctl_siwgenie(struct net_device *dev,
         return -EBUSY;
     }
 
-    /* get the Information Element and check if it's a WPS IE */
-    if (ieLen>=6 &&
-            ((ie[0]==IEEE80211_ELEMID_VENDOR) && 
-            memcmp(&ie[2], wfa_oui, sizeof(wfa_oui))==0)) {
-        /* WPS IE detected, notify target */
-        AR_DEBUG_PRINTF(ATH_DEBUG_INFO,("WPS IE detected -- setting WPS flag\n"));
-        arPriv->arSta.arConnectCtrlFlags |= CONNECT_WPS_FLAG;
-    } else {
-        if ((ieLen>=1 && ie[0]==IEEE80211_ELEMID_RSN) ||
-                (ieLen>=6 && ie[0]==IEEE80211_ELEMID_VENDOR && 
-                memcmp(&ie[2], wpa_oui, sizeof(wpa_oui))==0)) { 
-            ieLen = 0; /* Firmware will set for us. Clear the previous one */
+    arPriv->arSta.arConnectCtrlFlags &= ~CONNECT_WPS_FLAG;
+
+    if (ie && ieLen) {
+        buf = kmalloc(ieLen, GFP_KERNEL);
+        if (buf == NULL){
+            up(&ar->arSem);
+            return -ENOMEM;
         }
-#ifdef CONFIG_WAPI
-        else if (ieLen>=1 && ie[0]==IEEE80211_ELEMID_WAPI) {
-            //A_PRINTF("Set WAPI IE\n");
+        pos = ie;
+        while (pos + 1 < ie + ieLen) {
+            if (pos + 2 + pos[1] > ie + ieLen)
+                break;
+            if (!(is_wpa_ie(pos) || is_rsn_ie(pos))) {
+                memcpy(buf + len, pos, 2 + pos[1]);
+                len += 2 + pos[1];
+            }
+            if (is_wps_ie(pos)){
+                /* WPS IE detected, notify target */
+                AR_DEBUG_PRINTF(ATH_DEBUG_INFO,("WPS IE detected -- setting WPS flag\n"));
+                arPriv->arSta.arConnectCtrlFlags |= CONNECT_WPS_FLAG;
+            }
+
+            pos += 2 + pos[1];
         }
-#endif
-        arPriv->arSta.arConnectCtrlFlags &= ~CONNECT_WPS_FLAG;
     }
 
-    wmi_set_appie_cmd(arPriv->arWmi, WMI_FRAME_ASSOC_REQ, ieLen, ie);
+    wmi_set_appie_cmd(arPriv->arWmi, WMI_FRAME_ASSOC_REQ, len, buf);
+    kfree(buf);
     up(&ar->arSem);
     return 0;
 }
