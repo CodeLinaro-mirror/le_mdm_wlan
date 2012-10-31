@@ -348,6 +348,7 @@ A_UINT8 xioctl_filter[] = {
 (0xFF),                                         /* AR6000_XIOCTL_WMI_LTE_FREQ                    200 */
 (0xFF),                                         /* AR6000_XIOCTL_WMI_IDLE_CLOSE_TIME             201 */
 (XIOCTL_FILTER_SUBMODE_DONTCARE | INFRA_NETWORK), /* AR6000_XIOCTL_WMI_SEND_FRAME 202 */
+(XIOCTL_FILTER_NONP2P_SUBMODE | INFRA_NETWORK | ADHOC_NETWORK | AP_NETWORK),   /* AR6000_XIOCTL_WMI_GET_WMM                       203   */
 };
 
 #endif /*_WMI_FILTER_LINUX_H_*/

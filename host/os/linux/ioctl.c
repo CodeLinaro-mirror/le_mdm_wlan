@@ -171,6 +171,20 @@ ar6000_ioctl_set_qos_supp(struct net_device *dev, struct ifreq *rq)
             return -EFAULT;
     }
 }
+static int
+ar6000_ioctl_get_wmm(struct net_device *dev, struct ifreq *rq)
+{
+    AR_SOFTC_DEV_T *arPriv = (AR_SOFTC_DEV_T *)ar6k_priv(dev);
+    AR_SOFTC_T *ar = arPriv->arSoftc;
+
+    if (ar->arWmiReady == FALSE) {
+        return -EIO;
+    }
+
+    if (copy_to_user(rq->ifr_data, &arPriv->arWmmEnabled, sizeof(A_BOOL)))
+        return -EFAULT;
+    return 0;
+}
 
 static int
 ar6000_ioctl_set_wmm(struct net_device *dev, struct ifreq *rq)
@@ -2588,6 +2602,11 @@ int ar6000_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
                 }
             }
 
+            break;
+        }
+        case AR6000_XIOCTL_WMI_GET_WMM:
+        {
+            ret = ar6000_ioctl_get_wmm(dev, rq);
             break;
         }
         case AR6000_XIOCTL_WMI_SET_WMM:
