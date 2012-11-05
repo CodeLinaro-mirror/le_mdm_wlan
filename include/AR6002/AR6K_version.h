@@ -29,7 +29,7 @@
 #define __VER_PATCH_ 1
 
 /* The makear6ksdk script (used for release builds) modifies the following line. */
-#define __BUILD_NUMBER_ 833
+#define __BUILD_NUMBER_ 835
 
 
 /* Format of the version number. */
