@@ -8226,7 +8226,10 @@ ar6000_check_connect_request(AR_SOFTC_DEV_T *arPriv, A_UINT8 check_pending_statu
             if (!(((arPriv->arChannelHint >= 5180) && (temp_priv->arBssChannel >= 5180)) ||
                   ((arPriv->arChannelHint < 5180) && (temp_priv->arBssChannel < 5180))) ||
                    (arPriv->arChannelHint == 0)) {
-                if (arPriv->arPhyCapability == WMI_11NAG_CAPABILITY){
+                if(prev_phy_mode && (temp_priv->arNetworkType == AP_NETWORK) &&
+                    (arPriv->arNetworkType == AP_NETWORK)) {
+                    arPriv->phymode = prev_phy_mode;
+                } else if (arPriv->arPhyCapability == WMI_11NAG_CAPABILITY){
                     arPriv->phymode = DEF_AP_WMODE_AG;
                 } else {
                     arPriv->phymode = DEF_AP_WMODE_G;
