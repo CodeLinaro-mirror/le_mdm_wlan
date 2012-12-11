@@ -4530,6 +4530,7 @@ int ar6000_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
                 goto ioctl_done;
             }
             get_user(ieLen, (A_UINT16 *)(userdata));
+            ieLen += 8;
 
             AR_DEBUG_PRINTF(ATH_DEBUG_INFO, ("HS20IE: Len-%d\n", ieLen));
             if (ieLen > IEEE80211_APPIE_FRAME_MAX_LEN) {
