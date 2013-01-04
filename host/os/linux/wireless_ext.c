@@ -1554,25 +1554,49 @@ ar6000_ioctl_siwauth(struct net_device *dev,
                 ret = -1;
                 profChanged    = FALSE;
             }
+            if(!ret) {
+                if(arPriv->PreAuthMode == arPriv->arAuthMode) {
+                    profChanged = FALSE;
+                }
+                arPriv->PreAuthMode = arPriv->arAuthMode;
+            }
             break;
         case IW_AUTH_CIPHER_PAIRWISE:
             if (value & IW_AUTH_CIPHER_NONE) {
+                if(arPriv->arPairwiseCrypto == NONE_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arPairwiseCrypto = NONE_CRYPT;
                 arPriv->arPairwiseCryptoLen = 0;
             } else if (value & IW_AUTH_CIPHER_WEP40) {
+                if(arPriv->arPairwiseCrypto == WEP_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arPairwiseCrypto = WEP_CRYPT;
                 arPriv->arPairwiseCryptoLen = 5;
             } else if (value & IW_AUTH_CIPHER_TKIP) {
+                if(arPriv->arPairwiseCrypto == TKIP_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arPairwiseCrypto = TKIP_CRYPT;
                 arPriv->arPairwiseCryptoLen = 0;
             } else if (value & IW_AUTH_CIPHER_CCMP) {
+                if(arPriv->arPairwiseCrypto == AES_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arPairwiseCrypto = AES_CRYPT;
                 arPriv->arPairwiseCryptoLen = 0;
             } else if (value & IW_AUTH_CIPHER_WEP104) {
+                if(arPriv->arPairwiseCrypto == WEP_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arPairwiseCrypto = WEP_CRYPT;
                 arPriv->arPairwiseCryptoLen = 13;
 #ifdef WAPI_ENABLE
             } else if (value & IW_AUTH_CIPHER_SMS4) {
+                if(arPriv->arPairwiseCrypto == WAPI_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arPairwiseCrypto = WAPI_CRYPT;
                 arPriv->arPairwiseCryptoLen = 0;
 #endif
@@ -1583,22 +1607,40 @@ ar6000_ioctl_siwauth(struct net_device *dev,
             break;
         case IW_AUTH_CIPHER_GROUP:
             if (value & IW_AUTH_CIPHER_NONE) {
+                if(arPriv->arGroupCrypto == NONE_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arGroupCrypto = NONE_CRYPT;
                 arPriv->arGroupCryptoLen = 0;
             } else if (value & IW_AUTH_CIPHER_WEP40) {
+                if(arPriv->arGroupCrypto == WEP_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arGroupCrypto = WEP_CRYPT;
                 arPriv->arGroupCryptoLen = 5;
             } else if (value & IW_AUTH_CIPHER_TKIP) {
+                if(arPriv->arGroupCrypto == TKIP_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arGroupCrypto = TKIP_CRYPT;
                 arPriv->arGroupCryptoLen = 0;
             } else if (value & IW_AUTH_CIPHER_CCMP) {
+                if(arPriv->arGroupCrypto == AES_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arGroupCrypto = AES_CRYPT;
                 arPriv->arGroupCryptoLen = 0;
             } else if (value & IW_AUTH_CIPHER_WEP104) {
+                if(arPriv->arGroupCrypto == WEP_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arGroupCrypto = WEP_CRYPT;
                 arPriv->arGroupCryptoLen = 13;
 #ifdef WAPI_ENABLE
             } else if (value & IW_AUTH_CIPHER_SMS4) {
+               if(arPriv->arGroupCrypto == WAPI_CRYPT) {
+                    profChanged = FALSE;
+                }
                 arPriv->arGroupCrypto = WAPI_CRYPT;
                 arPriv->arGroupCryptoLen = 0;
 #endif
@@ -1628,6 +1670,12 @@ ar6000_ioctl_siwauth(struct net_device *dev,
             } else if (!(value & IW_AUTH_KEY_MGMT_802_1X)) {
                 arPriv->arAuthMode = WMI_NONE_AUTH;
             }
+            if(!ret) {
+                if(arPriv->PreAuthKeyMgmt == arPriv->arAuthMode) {
+                    profChanged = FALSE;
+                }
+                arPriv->PreAuthKeyMgmt = arPriv->arAuthMode;
+            }
             break;
         case IW_AUTH_TKIP_COUNTERMEASURES:
             wmi_set_tkip_countermeasures_cmd(arPriv->arWmi, value);
@@ -1637,22 +1685,31 @@ ar6000_ioctl_siwauth(struct net_device *dev,
             profChanged    = FALSE;
             break;
         case IW_AUTH_80211_AUTH_ALG:
-            arPriv->arDot11AuthMode = 0;
             if (value & IW_AUTH_ALG_OPEN_SYSTEM) {
-                arPriv->arDot11AuthMode  |= OPEN_AUTH;
+                if((arPriv->arDot11AuthMode & OPEN_AUTH)) {
+                    profChanged    = FALSE;
+                }
+                arPriv->arDot11AuthMode = OPEN_AUTH;
             }
             if (value & IW_AUTH_ALG_SHARED_KEY) {
-                arPriv->arDot11AuthMode  |= SHARED_AUTH;
+                if((arPriv->arDot11AuthMode & SHARED_AUTH)) {
+                    profChanged    = FALSE;
+                }
+                arPriv->arDot11AuthMode = SHARED_AUTH;
             }
             if (value & IW_AUTH_ALG_LEAP) {
-                arPriv->arDot11AuthMode   = LEAP_AUTH;
+                if((arPriv->arDot11AuthMode & LEAP_AUTH)) {
+                    profChanged    = FALSE;
+                }
+                arPriv->arDot11AuthMode = LEAP_AUTH;
             }
-            if(arPriv->arDot11AuthMode == 0) {
+            if((value & (IW_AUTH_ALG_OPEN_SYSTEM | IW_AUTH_ALG_SHARED_KEY |IW_AUTH_ALG_LEAP))==0){
                 ret = -1;
                 profChanged    = FALSE;
             }
             break;
         case IW_AUTH_WPA_ENABLED:
+            profChanged = FALSE;
             if (!value) {
                 arPriv->arAuthMode = WMI_NONE_AUTH;
                 /* when the supplicant is stopped, it calls this
@@ -1674,6 +1731,7 @@ ar6000_ioctl_siwauth(struct net_device *dev,
             profChanged    = FALSE;
             break;
         case IW_AUTH_PRIVACY_INVOKED:
+            profChanged = FALSE;
             if (!value) {
                 arPriv->arPairwiseCrypto = NONE_CRYPT;
                 arPriv->arPairwiseCryptoLen = 0;
