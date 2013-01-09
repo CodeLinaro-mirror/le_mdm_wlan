@@ -784,6 +784,8 @@ typedef struct ar6_softc_dev {
     wait_queue_head_t       sleep_mode_cmd_completed_event;
 #endif
     A_BOOL                  is_sta_roaming;
+    A_UINT8                 PreAuthMode;
+    A_UINT8                 PreAuthKeyMgmt;
 }AR_SOFTC_DEV_T;
 
 #if LINUX_VERSION_CODE < KERNEL_VERSION(2,6,0)
