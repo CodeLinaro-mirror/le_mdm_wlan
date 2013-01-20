@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2005-2010, The Linux Foundation
+// Copyright (c) 2005-2010, Code Aurora Forum
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
