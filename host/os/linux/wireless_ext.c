@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2012, The Linux Foundation
+// Copyright (c) 2004-2013, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 //
@@ -2487,8 +2487,10 @@ ar6000_ioctl_siwfreq(struct net_device *dev,
     }
     
     if(ar->lteFreq && arPriv->arChannelHint && arPriv->arNetworkType == AP_NETWORK) {
-        A_PRINTF("LTE coex enabled. Ignore channel set to %d\n", arPriv->arChannelHint);
-        arPriv->arChannelHint = 0;
+        if(!CHAN_IS_11A(arPriv->arChannelHint)){
+            A_PRINTF("LTE coex enabled. Ignore channel set to %d\n", arPriv->arChannelHint);
+            arPriv->arChannelHint = 0;
+        }
     } else {
         arPriv->ap_profile_flag = 1; /* There is a change in profile */
         A_PRINTF("channel hint set to %d\n", arPriv->arChannelHint);
