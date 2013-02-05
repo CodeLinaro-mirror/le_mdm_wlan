@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2012, The Linux Foundation
+// Copyright (c) 2004-2013, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 //
@@ -3769,6 +3769,20 @@ ar6000_data_tx(struct sk_buff *skb, struct net_device *dev)
     AR_DEBUG_PRINTF(ATH_DEBUG_WLAN_TX,("ar6000_data_tx start - skb=0x%x, data=0x%x, len=0x%x\n",
                      (A_UINT32)skb, (A_UINT32)A_NETBUF_DATA(skb),
                      A_NETBUF_LEN(skb)));
+    /*
+     Kernel panic occurs in bridge driver (brX) when the wlan interface(wlanX)
+     and usb interface(rndisX) are bridged. This is due to multicast/broadcast
+     skb are forwarded to both the interfaces (wlan0,rndis0) from bridge module
+     and later skb->data got modified by the AR driver. Since the USB driver is
+     using the same skb->data portion for its transmission eventually creating
+     the issue. Use skb_unshare for creating seperate skb for the wlanX.
+    */
+
+    skb = skb_unshare(skb, GFP_ATOMIC);
+    if (skb == NULL){
+        AR_DEBUG_PRINTF(ATH_DEBUG_ERR,("ar6000_data_tx skb cannot be shared \n"));
+        return 0;
+    }
 
     /* If target is not associated */
     if( (!arPriv->arConnected && !bypasswmi)
