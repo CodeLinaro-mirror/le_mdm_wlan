@@ -3,7 +3,7 @@
 #
 # <copyright file="makefile" company="Atheros">
 #    Copyright (c) 2005-2010 Atheros Corporation.  All rights reserved.
-# Copyright (c) 2012, Code Aurora Forum
+# Copyright (c) 2012, The Linux Foundation
 # All rights reserved.
 # Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 # 
