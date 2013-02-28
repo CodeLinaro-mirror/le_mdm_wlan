@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, The Linux Foundation
+// Copyright (c) 2004-2010, 2013, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 //
@@ -57,16 +57,6 @@ extern "C" {
 /*DIX OFFLOAD SUPPORT*/
 /*#define DIX_RX_OFFLOAD*/
 /*#define DIX_TX_OFFLOAD*/
-
-/* IP/TCP checksum offload */
-/* Checksum offload is currently not supported for 64 bit platforms */
-#ifndef CONFIG_ARCH_MSM9615
-#ifndef __LP64__
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,25)
-#define CONFIG_CHECKSUM_OFFLOAD
-#endif
-#endif /* __LP64__ */
-#endif
 
 #ifdef __cplusplus
 }

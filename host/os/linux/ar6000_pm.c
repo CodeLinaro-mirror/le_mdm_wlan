@@ -2,7 +2,7 @@
 //
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, The Linux Foundation
+// Copyright (c) 2004-2013, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 //
@@ -68,6 +68,8 @@ int wlan_reset_gpio = MSM9615_WLAN_CHIP_PWD_PIN;
 
 module_param(wlan_reset_gpio, int, 0644);
 #endif
+
+#include "ar6000_dt.h"
 
 #if PLAT_WOW_GPIO_PIN
 static int wow_irq;
@@ -853,20 +855,37 @@ power_up_fail:
 }
 #endif /* defined(CONFIG_MMC_MSM) && defined(CONFIG_ARCH_MSM9615) */
 
+#ifdef CONFIG_OF
+int ar6000_dt_setup_power(AR_SOFTC_T *ar, int on)
+{
+    return ar6000_dt_power(platform_get_drvdata(g_pdev), on);
+}
+#endif
+
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,15)
 static int ar6000_pm_probe(struct platform_device *pdev)
 {
 
     g_pdev = pdev;
 
+#ifdef CONFIG_OF
+    return ar6000_dt_probe(pdev);
+
+#else
     plat_setup_power(NULL, 1, 1);
     return 0;
+#endif
 }
 
 static int ar6000_pm_remove(struct platform_device *pdev)
 {
+#ifdef CONFIG_OF
+    return ar6000_dt_probe(pdev);
+
+#else
     plat_setup_power(NULL, 0, 1);
     return 0;
+#endif
 }
 
 static int ar6000_pm_suspend(struct platform_device *pdev, pm_message_t state)
@@ -908,6 +927,13 @@ static int ar6000_pm_resume(struct platform_device *pdev)
     return 0;
 }
 
+static const struct of_device_id ar6000_dt_match[] = {
+    {.compatible = "qca,ar6003-sdio"},
+    {},
+};
+
+MODULE_DEVICE_TABLE(of, ar6000_dt_match);
+
 static struct platform_driver ar6000_pm_device = {
     .probe      = ar6000_pm_probe,
     .remove     = ar6000_pm_remove,
@@ -915,6 +941,7 @@ static struct platform_driver ar6000_pm_device = {
     .resume     = ar6000_pm_resume,
     .driver     = {
         .name = "wlan_ar6000_pm_dev",
+        .of_match_table = ar6000_dt_match,
     },
 };
 #endif 
