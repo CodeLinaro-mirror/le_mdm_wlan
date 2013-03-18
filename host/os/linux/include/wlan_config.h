@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
 // ISC License (ISC)
 //
-// Copyright (c) 2004-2010, The Linux Foundation
+// Copyright (c) 2004-2013, The Linux Foundation
 // All rights reserved.
 // Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 // 
@@ -177,6 +177,10 @@ extern void msm7x27a_wifi_power(bool on);
 
 extern int msm9615_wifi_power(AR_SOFTC_T *ar, int on);
 #define plat_setup_power(ar, on, detect) msm9615_wifi_power(ar, on)
+
+#elif defined(CONFIG_OF)
+extern int ar6000_dt_setup_power(AR_SOFTC_T *ar, int on);
+#define plat_setup_power(ar, on, detect) ar6000_dt_setup_power(ar, on)
 #else
 #define plat_setup_power(ar, on, detect) /* define as your function */
 #endif 

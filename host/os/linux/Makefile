@@ -2,8 +2,8 @@
 # ISC License (ISC)
 #
 # <copyright file="makefile" company="Atheros">
-#    Copyright (c) 2005-2010 Atheros Corporation.  All rights reserved.
-# Copyright (c) 2012, The Linux Foundation
+#    Copyright (c) 2005-2013 Atheros Corporation.  All rights reserved.
+# Copyright (c) 2012-2013, The Linux Foundation
 # All rights reserved.
 # Software was previously licensed under ISC license by Qualcomm Atheros, Inc.
 # 
@@ -183,6 +183,7 @@ endif
 ar6000-objs += ../../bmi/src/bmi.o              \
                ar6000_drv.o           			\
                ar6000_pm.o           			\
+               ar6000_dt.o                      \
                ar6000_raw_if.o					\
                netbuf.o							\
                wireless_ext.o					\
