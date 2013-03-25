@@ -50,8 +50,8 @@ ATH_DEBUG_INSTANTIATE_MODULE_VAR(dt,
 #endif /* DEBUG */
 
 static struct ar6000_reg_data ar6004_reg_table[] = {
-	{"qca,ar6003-vbatt", 3140000, 3460000, 720000, 0, true, NULL},
-	{"qca,ar6003-vdd-io", 1710000, 3460000, 30000, 5, true, NULL}
+	{"qca,vbatt", 3140000, 3460000, 720000, 0, true, NULL},
+	{"qca,vdd-io", 1710000, 1890000, 86000, 5, true, NULL}
 };
 
 #define MAX_PROP_SIZE 32
