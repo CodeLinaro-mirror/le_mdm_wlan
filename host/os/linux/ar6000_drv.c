@@ -8036,6 +8036,33 @@ ar6000_ap_set_num_sta(AR_SOFTC_T *ar, AR_SOFTC_DEV_T *arPriv, A_UINT8 num_sta)
     return ret;
 }
 
+A_BOOL
+is_on_valid_chan_for_acspolicy(AR_SOFTC_DEV_T *arPriv, A_UINT8 arAcsPolicy)
+{
+    if(arPriv->arBssChannel) {
+        switch(arAcsPolicy) {
+        case AP_ACS_DISABLE_CH11:
+            if(arPriv->arBssChannel != 2412 && arPriv->arBssChannel != 2437) {
+                return FALSE;
+            }
+            break;
+
+        case AP_ACS_DISABLE_CH1:
+            if(arPriv->arBssChannel != 2437 && arPriv->arBssChannel != 2462) {
+                return FALSE;
+            }
+            break;
+
+        case AP_ACS_DISABLE_CH1_6:
+            if(arPriv->arBssChannel != 2462) {
+                return FALSE;
+            }
+            break;
+        }
+    }
+    return TRUE;
+}
+
 int
 ar6000_ap_handle_lte_freq(AR_SOFTC_T *ar, AR_SOFTC_DEV_T *arPriv, A_UINT16 lteFreq)
 {
@@ -8050,7 +8077,6 @@ ar6000_ap_handle_lte_freq(AR_SOFTC_T *ar, AR_SOFTC_DEV_T *arPriv, A_UINT16 lteFr
         }
     }
 
-    A_PRINTF("WLAN: LTE_FREQ: %d\n", lteFreq);
     ar->lteFreq = lteFreq;
     prev_acs = ar->arAcsPolicy;
 
@@ -8078,19 +8104,20 @@ ar6000_ap_handle_lte_freq(AR_SOFTC_T *ar, AR_SOFTC_DEV_T *arPriv, A_UINT16 lteFr
         ar->arAcsPolicy = AP_ACS_DISABLE_CH1_6;
     } else if(ar->lteFreq >= 2370 &&  ar->lteFreq <= 2400) {
         ar->arAcsPolicy = AP_ACS_DISABLE_CH1_6;
-    } else if (ar->lteFreq) {
-        A_PRINTF("WLAN: LTE_FREQ Out of range\n");
-        ar->lteFreq = 0;
     } else {
+        ar->lteFreq = 0;
         ar->arAcsPolicy = 0;
-        A_PRINTF("WLAN: LTE_FREQ Disabled\n");
     }
 
     if (ar->arAcsPolicy && (ar->arAcsPolicy != prev_acs)) {
         /* Stop all running APs and switch them to ACS */
+        A_PRINTF("WLAN: LTE_FREQ: %d, Acs Policy = %d, Prev acs = %d\n",
+                                    lteFreq, ar->arAcsPolicy, prev_acs);
         for(i=0;i<ar->arConfNumDev;i++) {
             arTempPriv = ar->arDev[i];
-            if(arTempPriv->arConnected) {
+            if(arTempPriv->arConnected &&
+               !is_on_valid_chan_for_acspolicy(arTempPriv, ar->arAcsPolicy)) {
+                A_PRINTF("LTE Channel avoidance, changing channel\n");
                 ar6000_disconnect(arTempPriv);
                 arTempPriv->arConnected = FALSE;
                 arTempPriv->arChannelHint = 0;
