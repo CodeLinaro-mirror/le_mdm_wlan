@@ -38,6 +38,8 @@ ar6000_htc_raw_read_cb(void *Context, HTC_PACKET *pPacket)
 
     busy = (raw_htc_buffer *)pPacket->pPktContext;
     A_ASSERT(busy != NULL);
+    if (busy == NULL)
+        return;
 
     if (pPacket->Status == A_ECANCELED) {
         /*
@@ -85,6 +87,8 @@ ar6000_htc_raw_write_cb(void *Context, HTC_PACKET *pPacket)
     
     free = (raw_htc_buffer *)pPacket->pPktContext;
     A_ASSERT(free != NULL);
+    if (free == NULL)
+        return;
 
     if (pPacket->Status == A_ECANCELED) {
         /*

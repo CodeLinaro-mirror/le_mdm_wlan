@@ -114,6 +114,9 @@ BMIDone(HIF_DEVICE *device)
     AR_DEBUG_PRINTF(ATH_DEBUG_BMI, ("BMI Done: Enter (device: 0x%p)\n", device));
     bmiDone = TRUE;
     cid = BMI_DONE;
+
+    if (pBMICmdBuf == NULL)
+        return A_ERROR;
     A_MEMCPY(pBMICmdBuf,&cid,sizeof(cid));
 
     status = HIFExchangeBMIMsg(device, pBMICmdBuf, sizeof(cid), NULL, NULL, 0);

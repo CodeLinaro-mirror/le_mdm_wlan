@@ -249,7 +249,10 @@ static INLINE void GetHTCSendPackets(HTC_TARGET        *target,
         }
 
             /* now we can fully dequeue */
-        pPacket = HTC_PACKET_DEQUEUE(&pEndpoint->TxQueue);
+        if ((pPacket = HTC_PACKET_DEQUEUE(&pEndpoint->TxQueue))== NULL){
+            AR_DEBUG_PRINTF(ATH_DEBUG_SEND,("Queue is empty \n"));
+            break;
+        }
             /* save the number of credits this packet consumed */
         pPacket->PktInfo.AsTx.CreditsUsed = creditsRequired;
             /* all TX packets are handled asynchronously */
@@ -293,6 +296,8 @@ static void HTCAsyncSendScatterCompletion(HIF_SCATTER_REQ *pScatterReq)
     for (i = 0; i < pScatterReq->ValidScatterEntries; i++) {
         pPacket = (HTC_PACKET *)(pScatterReq->ScatterList[i].pCallerContexts[0]);
         A_ASSERT(pPacket != NULL);
+        if (pPacket == NULL)
+            return;
         pPacket->Status = status;
         CompleteSentPacket(target,pEndpoint,pPacket);
             /* add it to the completion queue */
@@ -423,7 +428,9 @@ static void HTCIssueSendBundle(HTC_ENDPOINT      *pEndpoint,
 
             scatterSpaceRemaining -= transferLength;
                 /* now remove it from the queue */
-            pPacket = HTC_PACKET_DEQUEUE(pQueue);
+            if((pPacket = HTC_PACKET_DEQUEUE(pQueue))== NULL)
+                break;
+
                 /* save it in the scatter list */
             pScatterReq->ScatterList[i].pCallerContexts[0] = pPacket;
                 /* prepare packet and flag message as part of a send bundle */

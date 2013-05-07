@@ -486,6 +486,8 @@ wmi_dix_2_dot3(struct wmi_t *wmip, void *osbuf)
 #ifdef DIX_TX_OFFLOAD
     /*Ethernet to DIX Conversion is offloaded to firmware */
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return A_ERROR;
 
     if(A_NETBUF_HEADROOM(osbuf) < (sizeof(ATH_LLC_SNAP_HDR) + sizeof(WMI_DATA_HDR))) {
         return A_NO_MEMORY;
@@ -517,6 +519,8 @@ wmi_dix_2_dot3(struct wmi_t *wmip, void *osbuf)
 #else
 
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return A_ERROR;
 
     if (A_NETBUF_HEADROOM(osbuf) <
             (sizeof(ATH_LLC_SNAP_HDR) + sizeof(WMI_DATA_HDR)))
@@ -576,6 +580,9 @@ A_STATUS wmi_meta_add(struct wmi_t *wmip, void *osbuf, A_UINT8 *pVersion,void *p
             {
                 WMI_TX_META_V1     *pV1= NULL;
                 A_ASSERT(osbuf != NULL);
+                if (osbuf == NULL)
+                    return A_ERROR;
+
                 if (A_NETBUF_PUSH(osbuf, WMI_MAX_TX_META_SZ) != A_OK) {
                     return A_NO_MEMORY;
                 }
@@ -589,6 +596,9 @@ A_STATUS wmi_meta_add(struct wmi_t *wmip, void *osbuf, A_UINT8 *pVersion,void *p
                  * to use for transmitting this packet. 0 means use default behavior. */
                 pV1->ratePolicyID = 0;
                 A_ASSERT(pVersion != NULL);
+                if (pVersion == NULL)
+                    return A_ERROR;
+
                 /* the version must be used to populate the meta field of the WMI_DATA_HDR */
                 *pVersion = WMI_META_VERSION_1;
                 return (A_OK);
@@ -598,6 +608,9 @@ A_STATUS wmi_meta_add(struct wmi_t *wmip, void *osbuf, A_UINT8 *pVersion,void *p
             {
                 WMI_TX_META_V2 *pV2 ;
                 A_ASSERT(osbuf != NULL);
+                if (osbuf == NULL)
+                    return A_ERROR;
+
                 if (A_NETBUF_PUSH(osbuf, WMI_MAX_TX_META_SZ) != A_OK) {
                     return A_NO_MEMORY;
                 }
@@ -621,6 +634,8 @@ wmi_data_hdr_add(struct wmi_t *wmip, void *osbuf, A_UINT8 msgType, A_UINT32 flag
     A_STATUS status;
 
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return A_ERROR;
 
     /* adds the meta data field after the wmi data hdr. If metaVersion
      * is returns 0 then no meta field was added. */
@@ -666,6 +681,8 @@ A_UINT8 wmi_implicit_create_pstream(struct wmi_t *wmip, void *osbuf, A_UINT32 la
     WMI_CREATE_PSTREAM_CMD  cmd;
 
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return -1;
 
     //
     // Initialize header size
@@ -746,6 +763,8 @@ wmi_dot11_hdr_add (struct wmi_t *wmip, void *osbuf, NETWORK_TYPE mode)
     A_UINT32         hdrsize;
 
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return A_ERROR;
 
     if (A_NETBUF_HEADROOM(osbuf) <
             (sizeof(struct ieee80211_qosframe) +  sizeof(ATH_LLC_SNAP_HDR) + sizeof(WMI_DATA_HDR)))
@@ -838,6 +857,9 @@ wmi_dot11_hdr_remove(struct wmi_t *wmip, void *osbuf)
     A_UINT32         hdrsize;
 
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return A_ERROR;
+
     datap = A_NETBUF_DATA(osbuf);
 
     pwh = (struct ieee80211_frame *)datap;
@@ -903,6 +925,8 @@ wmi_dot3_2_dix(void *osbuf)
     ATH_LLC_SNAP_HDR *llcHdr;
 
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return A_ERROR;
 
     datap = A_NETBUF_DATA(osbuf);
 
@@ -928,6 +952,8 @@ A_STATUS
 wmi_data_hdr_remove(struct wmi_t *wmip, void *osbuf)
 {
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return A_ERROR;
 
     return (A_NETBUF_PULL(osbuf, sizeof(WMI_DATA_HDR)));
 }
@@ -1071,6 +1097,8 @@ wmi_control_rx(struct wmi_t *wmip, void *osbuf)
         return A_ERROR;
     }
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return A_ERROR;
 
     if (A_NETBUF_LEN(osbuf) < sizeof(WMI_CMD_HDR)) {
         A_NETBUF_FREE(osbuf);
@@ -1884,6 +1912,8 @@ wmi_bssInfo_event_rx(struct wmi_t *wmip, A_UINT8 *datap, int len)
     bss->ni_snr        = bih->snr;
     bss->ni_rssi       = bih->rssi;
     A_ASSERT(bss->ni_buf != NULL);
+    if (bss->ni_buf == NULL)
+        return A_ERROR;
 
     /* In case of hidden AP, beacon will not have ssid,
      * but a directed probe response will have it,
@@ -2003,6 +2033,8 @@ wmi_opt_frame_event_rx(struct wmi_t *wmip, A_UINT8 *datap, int len)
     bss->ni_snr        = bih->snr;
     bss->ni_cie.ie_chan = bih->channel;
     A_ASSERT(bss->ni_buf != NULL);
+    if (bss->ni_buf == NULL)
+        return A_ERROR;
 
     if (len)
     {
@@ -2070,6 +2102,9 @@ wmi_bitrate_reply_rx(struct wmi_t *wmip, A_UINT8 *datap, int len)
     } else {
         // the SGI state is stored as the MSb of the rateIndex
         index = reply->rateIndex & 0x7f;
+        if (index > ARRAY_SIZE(wmi_rateTable))
+            return A_EINVAL;
+
         sgi = (reply->rateIndex & 0x80)? 1:0;
         rate = wmi_rateTable[index][sgi];
     }
@@ -2763,9 +2798,16 @@ wmi_cmd_send(struct wmi_t *wmip, void *osbuf, WMI_COMMAND_ID cmdId,
     A_STATUS            status;
 
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return A_ERROR;
+
     A_ASSERT(pWmiPriv != NULL);
+    if (pWmiPriv == NULL)
+        return A_ERROR;
 
     eid = pWmiPriv->wmi_endpoint_id;
+    if (eid < 0)
+        return A_EINVAL;
 
     if (syncflag >= END_WMIFLAG) {
         return A_EINVAL;
@@ -3719,6 +3761,8 @@ wmi_dataSync_send(struct wmi_t *wmip, void *osbuf, HTC_ENDPOINT_ID eid)
 
     A_ASSERT( eid != pWmiPriv->wmi_endpoint_id);
     A_ASSERT(osbuf != NULL);
+    if (osbuf == NULL)
+        return A_ERROR;
 
     if (A_NETBUF_PUSH(osbuf, sizeof(WMI_DATA_HDR)) != A_OK) {
         /* osbuf will be freed in A_WMI_CONTROL_TX if status is not A_OK,
@@ -8255,6 +8299,8 @@ wmi_beacon2bssnode (struct wmi_t *wmip, A_UINT8 *datap, int len, A_UINT8 *bssid,
     bss->ni_rssi       = -58;
 
     A_ASSERT(bss->ni_buf != NULL);
+    if (bss->ni_buf == NULL)
+        return A_ERROR;
 
     A_MEMCPY(bss->ni_buf, datap, len);
 
