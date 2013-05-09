@@ -1396,6 +1396,9 @@ ar6000_transfer_bin_file(AR_SOFTC_T *ar, AR6K_BIN_FILE file, A_UINT32 address, A
         return A_ENOENT;
     }
 
+    if (fw_entry == NULL)
+        return A_ERROR;
+
     fw_entry_size = fw_entry->size;
     tempEeprom = NULL;
 
@@ -1785,6 +1788,8 @@ ar6000_sysfs_bmi_get_config(AR_SOFTC_T *ar, A_UINT32 mode)
                     AR_DEBUG_PRINTF(ATH_DEBUG_ERR, ("Failed to get %s\n", filename));
                     return A_ENOENT;
                 }
+                if (fw_entry == NULL)
+                    return A_ERROR;
                 /* Download Target firmware */
                 AR6K_APP_LOAD_ADDRESS(address, ar->arVersion.target_ver);
                 status = BMIWriteMemory(ar->arHifDevice, address, (A_UCHAR *)fw_entry->data, fw_entry->size);
@@ -2280,7 +2285,7 @@ ar6000_avail_ev(void *context, void *hif_handle)
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,0)
         if (ifname[0])
         {
-             sprintf(dev->name, "%s%d", ifname,(devnum + device_index));
+            snprintf(dev->name, sizeof(dev->name), "%s%d", ifname, (devnum + device_index));
         }
 #endif /* LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,0) */
 
@@ -4251,8 +4256,15 @@ ar6000_acl_data_tx(struct sk_buff *skb, AR_SOFTC_DEV_T *arPriv)
 
     /* For now we send ACL on BE endpoint: We can also have a dedicated EP */
         eid = arAc2EndpointID (ar, 0);
+
+    if (eid < 0) {
+        AR6000_SPIN_UNLOCK(&ar->arLock, 0);
+        A_NETBUF_FREE(skb);
+        return -1;
+    }
     /* allocate resource for this packet */
     cookie = ar6000_alloc_cookie(ar);
+
 
     if (cookie != NULL) {
         /* update counts while the lock is held */
@@ -4496,14 +4508,20 @@ ar6000_tx_complete(void *Context, HTC_PACKET_QUEUE *pPacketQueue)
     /* reap completed packets */
     while (!HTC_QUEUE_EMPTY(pPacketQueue)) {
 
-        pPacket = HTC_PACKET_DEQUEUE(pPacketQueue);
+        if ((pPacket = HTC_PACKET_DEQUEUE(pPacketQueue)) == NULL)
+            return;
 
         ar_cookie = (struct ar_cookie *)pPacket->pPktContext;
+
         A_ASSERT(ar_cookie);
 
         status = pPacket->Status;
         pktSkb = (struct sk_buff *)ar_cookie->arc_bp[0];
         eid = pPacket->Endpoint;
+
+        if (eid < 0)
+            return;
+
         mapNo = ar_cookie->arc_bp[1];
 
         if(pktSkb == NULL || pPacket->pBuffer != A_NETBUF_DATA(pktSkb))
@@ -4536,6 +4554,8 @@ ar6000_tx_complete(void *Context, HTC_PACKET_QUEUE *pPacketQueue)
                 WMI_DATA_HDR *dhdr = (WMI_DATA_HDR *)A_NETBUF_DATA(pktSkb);
                 ar->arTotalTxDataPending--;
                 devid = WMI_DATA_HDR_GET_DEVID(dhdr);
+                if (devid < 0 || devid >= NUM_DEV)
+                    return;
                 arPriv = ar->arDev[devid];
             }
 
@@ -4551,6 +4571,8 @@ ar6000_tx_complete(void *Context, HTC_PACKET_QUEUE *pPacketQueue)
                     wakeEvent = TRUE;
                 }
                 devid = WMI_CMD_HDR_GET_DEVID(cmhdr);
+                if (devid < 0 || devid >= NUM_DEV)
+                    return;
                 arPriv = ar->arDev[devid];
             }
         }
@@ -4741,13 +4763,21 @@ ar6000_rx(void *Context, HTC_PACKET *pPacket)
     if(!bypasswmi)
     {
         if(ept == ar->arControlEp) {
-             WMI_CMD_HDR *cmhdr = (WMI_CMD_HDR*)A_NETBUF_DATA(skb);
+            WMI_CMD_HDR *cmhdr = (WMI_CMD_HDR*)A_NETBUF_DATA(skb);
             devid = WMI_CMD_HDR_GET_DEVID(cmhdr);
+            if (devid < 0 || devid >= NUM_DEV) {
+                A_NETBUF_FREE(skb);
+                goto rx_done;
+            }
             arPriv = ar->arDev[devid];
         }
         else {
-             WMI_DATA_HDR *dhdr = (WMI_DATA_HDR *)A_NETBUF_DATA(skb);
+            WMI_DATA_HDR *dhdr = (WMI_DATA_HDR *)A_NETBUF_DATA(skb);
             devid = WMI_DATA_HDR_GET_DEVID(dhdr);
+            if (devid < 0 || devid >= NUM_DEV) {
+                A_NETBUF_FREE(skb);
+                goto rx_done;
+            }
             arPriv = ar->arDev[devid];
         }
     }
@@ -6591,6 +6621,8 @@ ar6000_neighborReport_event(AR_SOFTC_DEV_T *arPriv, int numAps, WMI_NEIGHBOR_INF
         A_MEMZERO(&wrqu, sizeof(wrqu));
 #if WIRELESS_EXT >= 18
         pmkcand = A_MALLOC_NOWAIT(sizeof(struct iw_pmkid_cand));
+        if (pmkcand == NULL)
+            return;
         A_MEMZERO(pmkcand, sizeof(struct iw_pmkid_cand));
         pmkcand->index = i;
         pmkcand->flags = info->bssFlags;
@@ -7298,6 +7330,9 @@ ar6000_alloc_cookie(AR_SOFTC_T *ar)
 {
     struct ar_cookie *cookie;
 
+    if (ar == NULL)
+        return NULL;
+
     cookie = ar->arCookieList;
     if(cookie != NULL)
     {
@@ -7668,6 +7703,10 @@ read_rssi_compensation_param(AR_SOFTC_T *ar)
 #ifdef RSSICOMPENSATION_PRINT
     A_INT16 i;
     cust_data_ptr = ar6000_get_cust_data_buffer(ar->arTargetType);
+
+    if (cust_data_ptr == NULL)
+        return;
+
     for (i=0; i<16; i++) {
         AR_DEBUG_PRINTF(ATH_DEBUG_INFO,("cust_data_%d = %x \n", i, *(A_UINT8 *)cust_data_ptr));
         cust_data_ptr += 1;
@@ -7675,6 +7714,9 @@ read_rssi_compensation_param(AR_SOFTC_T *ar)
 #endif
     rssi_compensation_param = &ar->rssi_compensation_param;
     cust_data_ptr = ar6000_get_cust_data_buffer(ar->arTargetType);
+
+    if (cust_data_ptr == NULL)
+        return;
 
     rssi_compensation_param->customerID = *(A_UINT16 *)cust_data_ptr & 0xffff;
     rssi_compensation_param->enable = *(A_UINT16 *)(cust_data_ptr+2) & 0xffff;
