@@ -377,7 +377,7 @@ A_STATUS HTCStart(HTC_HANDLE HTCHandle)
 {
     HTC_TARGET *target = GET_HTC_TARGET_FROM_HANDLE(HTCHandle);
     HTC_PACKET *pPacket;
-    A_STATUS   status;
+    A_STATUS   status = A_ERROR;
 
     AR_DEBUG_PRINTF(ATH_DEBUG_TRC, ("HTCStart Enter\n"));
 
@@ -402,7 +402,13 @@ A_STATUS HTCStart(HTC_HANDLE HTCHandle)
     do {
 
         AR_DEBUG_ASSERT(target->InitCredits != NULL);
+        if (target->InitCredits == NULL)
+            break;
+
         AR_DEBUG_ASSERT(target->EpCreditDistributionListHead != NULL);
+        if (target->EpCreditDistributionListHead == NULL)
+            break;
+
         AR_DEBUG_ASSERT(target->EpCreditDistributionListHead->pNext != NULL);
 
             /* call init credits callback to do the distribution ,
@@ -555,6 +561,9 @@ A_BOOL HTCGetEndpointStatistics(HTC_HANDLE               HTCHandle,
 
     if (sample) {
         A_ASSERT(pStats != NULL);
+        if (pStats == NULL)
+            return FALSE;
+
             /* return the stats to the caller */
         A_MEMCPY(pStats, &target->EndPoint[Endpoint].EndPointStats, sizeof(HTC_ENDPOINT_STATS));
     }
