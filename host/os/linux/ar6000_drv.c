@@ -1473,13 +1473,13 @@ ar6000_transfer_bin_file(AR_SOFTC_T *ar, AR6K_BIN_FILE file, A_UINT32 address, A
     if (compressed) {
         status = BMIFastDownload(ar->arHifDevice, address, (A_UCHAR *)fw_entry->data, fw_entry_size);
     } else {
-        if (file==AR6K_BOARD_DATA_FILE && fw_entry->data)
-        {
+        if (file==AR6K_BOARD_DATA_FILE && fw_entry->data) {
             status = BMIWriteMemory(ar->arHifDevice, address, (A_UCHAR *)tempEeprom, fw_entry_size);
-        }
-        else
-        {
-        status = BMIWriteMemory(ar->arHifDevice, address, (A_UCHAR *)fw_entry->data, fw_entry_size);
+        } else if(fw_entry->data) {
+            status = BMIWriteMemory(ar->arHifDevice, address, (A_UCHAR *)fw_entry->data, fw_entry_size);
+        } else {
+            A_RELEASE_FIRMWARE(fw_entry);
+            return A_ERROR;
         }
     }
 
@@ -1805,6 +1805,8 @@ ar6000_sysfs_bmi_get_config(AR_SOFTC_T *ar, A_UINT32 mode)
                     AR_DEBUG_PRINTF(ATH_DEBUG_ERR, ("Failed to get %s\n", filename));
                     return A_ENOENT;
                 }
+                if (fw_entry == NULL)
+                    return A_ERROR;
                 status = BMIWriteMemory(ar->arHifDevice, address, (A_UCHAR *)fw_entry->data, fw_entry->size);
 
                 param = 0x57D884;
@@ -1827,6 +1829,9 @@ ar6000_sysfs_bmi_get_config(AR_SOFTC_T *ar, A_UINT32 mode)
                 }
                 /* Download Target firmware */
                 address = BMI_SEGMENTED_WRITE_ADDR;
+                if (fw_entry == NULL)
+                   return A_ERROR;
+
                 status = BMIWriteMemory(ar->arHifDevice, address, (A_UCHAR *)fw_entry->data, fw_entry->size);
 
                 address = HOST_INTEREST_ITEM_ADDRESS(ar->arTargetType, hi_end_RAM_reserve_sz);
@@ -1840,6 +1845,10 @@ ar6000_sysfs_bmi_get_config(AR_SOFTC_T *ar, A_UINT32 mode)
                     AR_DEBUG_PRINTF(ATH_DEBUG_ERR, ("Failed to get %s\n", filename));
                     return A_ENOENT;
                 }
+
+                if (fw_entry == NULL)
+                    return A_ERROR;
+
                 status = BMIWriteMemory(ar->arHifDevice, address, (A_UCHAR *)fw_entry->data, fw_entry->size);
 
                 param = 0x57EF74;
@@ -3245,15 +3254,19 @@ void ar6000_TxDataCleanup(AR_SOFTC_T *ar)
     /* flush all the data (non-control) streams
      * we only flush packets that are tagged as data, we leave any control packets that
      * were in the TX queues alone */
+
     HTCFlushEndpoint(ar->arHtcTarget,
                      arAc2EndpointID(ar, WMM_AC_BE),
                      AR6K_DATA_PKT_TAG);
+
     HTCFlushEndpoint(ar->arHtcTarget,
                      arAc2EndpointID(ar, WMM_AC_BK),
                      AR6K_DATA_PKT_TAG);
+
     HTCFlushEndpoint(ar->arHtcTarget,
                      arAc2EndpointID(ar, WMM_AC_VI),
                      AR6K_DATA_PKT_TAG);
+
     HTCFlushEndpoint(ar->arHtcTarget,
                      arAc2EndpointID(ar, WMM_AC_VO),
                      AR6K_DATA_PKT_TAG);
@@ -4189,8 +4202,12 @@ ar6000_data_tx(struct sk_buff *skb, struct net_device *dev)
         if (checkAdHocPsMapping) {
             eid = ar6000_ibss_map_epid(skb, dev, &mapNo);
         }else {
+            if (ac >= WMM_NUM_AC)
+                break;
             eid = arAc2EndpointID (ar, ac);
-        }
+            if (eid < 0 || eid >= ENDPOINT_MAX)
+                break;
+         }
         /* validate that the endpoint is connected */
         if (eid == 0 || eid == ENDPOINT_UNUSED ) {
             AR_DEBUG_PRINTF(ATH_DEBUG_ERR,(" eid %d is NOT mapped!\n", eid));
@@ -5214,6 +5231,9 @@ ar6000_rx_refill(void *Context, HTC_ENDPOINT_ID Endpoint)
     int buffersToRefill;
     HTC_PACKET *pPacket;
     HTC_PACKET_QUEUE queue;
+
+    if (Endpoint < 0 || Endpoint >= ENDPOINT_MAX)
+        return;
 
     buffersToRefill = (int)AR6000_MAX_RX_BUFFERS -
                                     HTCGetNumRecvBuffers(ar->arHtcTarget, Endpoint);
@@ -7217,6 +7237,9 @@ void ar6000_indicate_tx_activity(void *devt, A_UINT8 TrafficClass, A_BOOL Active
 
     /* notify HTC, this may cause credit distribution changes */
 
+    if (eid < 0 || eid >= ENDPOINT_MAX)
+        return;
+
     HTCIndicateActivityChange(ar->arHtcTarget,
                               eid,
                               Active);
@@ -7317,7 +7340,12 @@ ar6000_free_cookie(AR_SOFTC_T *ar, struct ar_cookie * cookie)
 {
     /* Insert first */
     A_ASSERT(ar != NULL);
+    if (ar == NULL)
+        return;
+
     A_ASSERT(cookie != NULL);
+    if (cookie == NULL)
+        return;
 
     cookie->arc_list_next = ar->arCookieList;
     ar->arCookieList = cookie;
