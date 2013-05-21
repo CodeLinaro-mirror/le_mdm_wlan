@@ -361,6 +361,10 @@ ar6000_ioctl_set_channelParams(struct net_device *dev, struct ifreq *rq)
 
     if (cmd.numChannels > 1) {
         cmdp = A_MALLOC(130);
+        if (cmdp == NULL) {
+            return -ENOMEM;
+        }
+
         if (copy_from_user(cmdp, rq->ifr_data,
                            sizeof (*cmdp) +
                            ((cmd.numChannels - 1) * sizeof(A_UINT16))))
@@ -4636,7 +4640,9 @@ ar6000_send_delba (void *context, A_UINT8 reasonCode)
             break; 
           }
      }	    
-    
+    if(arTempPriv == NULL)
+        return;
+
     if (REASON_TEAR_DOWN == reasonCode)
     {
         wmi_allow_aggr_cmd (arTempPriv->arWmi, 0xFF, 0);

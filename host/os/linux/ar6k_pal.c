@@ -131,6 +131,9 @@ static int btpal_send_frame(struct sk_buff *skb)
 
 	pHciPalInfo = (ar6k_hci_pal_info_t *)hdev->driver_data;
 	A_ASSERT(pHciPalInfo != NULL);
+	if (pHciPalInfo == NULL)
+		return -1;
+
 	ar = pHciPalInfo->ar;
 
 	PRIN_LOG("+btpal_send_frame type: %d \n",bt_cb(skb)->pkt_type);

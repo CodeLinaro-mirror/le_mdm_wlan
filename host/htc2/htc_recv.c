@@ -196,7 +196,10 @@ static INLINE A_STATUS HTCProcessTrailer(HTC_TARGET *target,
                         ((A_UINT8 *)(&pNextLookAheads[i]))[3] = pBundledLookAheadRpt->LookAhead[3];
                         pBundledLookAheadRpt++;
                     }
-
+                    if (pNumLookAheads == NULL) {
+                        AR_DEBUG_PRINTF(ATH_DEBUG_RECV, ("pNumLookAheads is NULL"));
+                        break;
+                    }
                     *pNumLookAheads = i;
                 }
                 break;
@@ -867,6 +870,8 @@ static A_STATUS AllocAndPrepareRxPackets(HTC_TARGET       *target,
     if (A_FAILED(status)) {
         while (!HTC_QUEUE_EMPTY(pQueue)) {
             pPacket = HTC_PACKET_DEQUEUE(pQueue);
+            if(pPacket == NULL)
+                break;
                 /* recycle all allocated packets */
             HTC_RECYCLE_RX_PKT(target,pPacket,&target->EndPoint[pPacket->Endpoint]);
         }
@@ -915,6 +920,8 @@ static void HTCAsyncRecvScatterCompletion(HIF_SCATTER_REQ *pScatterReq)
     for (i = 0; i < pScatterReq->ValidScatterEntries; i++) {
         pPacket = (HTC_PACKET *)pScatterReq->ScatterList[i].pCallerContexts[0];
         A_ASSERT(pPacket != NULL);
+        if (pPacket == NULL)
+            return;
             /* reset count, we are only interested in the look ahead in the last packet when we
              * break out of this loop */
         numLookAheads = 0;
@@ -1035,6 +1042,8 @@ static A_STATUS HTCIssueRecvPacketBundle(HTC_TARGET        *target,
 
             pPacket = HTC_PACKET_DEQUEUE(pRecvPktQueue);
             A_ASSERT(pPacket != NULL);
+            if (pPacket == NULL)
+                return A_ERROR;
 
             paddedLength = DEV_CALC_RECV_PADDED_LEN(&target->Device, pPacket->ActualLength);
 
@@ -1349,6 +1358,9 @@ A_STATUS HTCRecvMessagePendingHandler(void *Context, A_UINT32 MsgLookAheads[], i
             /* cleanup any packets we allocated but didn't use to actually fetch any packets */
         while (!HTC_QUEUE_EMPTY(&recvPktQueue)) {
             pPacket = HTC_PACKET_DEQUEUE(&recvPktQueue);
+            if(pPacket == NULL)
+                break;
+
                 /* clean up packets */
             HTC_RECYCLE_RX_PKT(target, pPacket, &target->EndPoint[pPacket->Endpoint]);
         }

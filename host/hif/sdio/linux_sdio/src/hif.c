@@ -1513,6 +1513,9 @@ addHifDevice(struct sdio_func *func)
     AR_DEBUG_ASSERT(func != NULL);
     hifdevice = (HIF_DEVICE *)A_MALLOC(sizeof(HIF_DEVICE));    
     AR_DEBUG_ASSERT(hifdevice != NULL);
+    if (hifdevice == NULL)
+        return NULL;
+
     A_MEMZERO(hifdevice, sizeof(*hifdevice));
 #if HIF_USE_DMA_BOUNCE_BUFFER
 #ifdef USE_PREALLOC_BUFFER 
