@@ -1689,13 +1689,13 @@ ar6000_ioctl_siwauth(struct net_device *dev,
                 if((arPriv->arDot11AuthMode & OPEN_AUTH)) {
                     profChanged    = FALSE;
                 }
-                arPriv->arDot11AuthMode = OPEN_AUTH;
+                arPriv->arDot11AuthMode |= OPEN_AUTH;
             }
             if (value & IW_AUTH_ALG_SHARED_KEY) {
                 if((arPriv->arDot11AuthMode & SHARED_AUTH)) {
                     profChanged    = FALSE;
                 }
-                arPriv->arDot11AuthMode = SHARED_AUTH;
+                arPriv->arDot11AuthMode |= SHARED_AUTH;
             }
             if (value & IW_AUTH_ALG_LEAP) {
                 if((arPriv->arDot11AuthMode & LEAP_AUTH)) {
