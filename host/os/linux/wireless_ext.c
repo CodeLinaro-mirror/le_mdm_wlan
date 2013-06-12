@@ -1985,7 +1985,8 @@ static int ar6000_set_wapi_key(struct net_device *dev,
     }
     keyData = (A_UINT8 *)(ext + 1);
     keyLen = erq->length - sizeof(struct iw_encode_ext);
-    A_MEMCPY(wapiKeyRsc, ext->tx_seq, sizeof(wapiKeyRsc));
+    A_MEMCPY(wapiKeyRsc, ext->tx_seq, IW_ENCODE_SEQ_MAX_SIZE);
+    A_MEMCPY(&wapiKeyRsc[IW_ENCODE_SEQ_MAX_SIZE], ext->rx_seq, IW_ENCODE_SEQ_MAX_SIZE);
 
     if (A_MEMCMP(ext->addr.sa_data, broadcastMac, sizeof(broadcastMac)) == 0) {
         keyUsage |= GROUP_USAGE;
@@ -2215,6 +2216,9 @@ ar6000_ioctl_siwencodeext(struct net_device *dev,
 #ifdef USER_KEYS
         ik.ik_keyix = index;
         ik.ik_keylen = keyLen;
+        if (keyLen < 0 && keyLen > 32)
+            return -EIO;
+
         memcpy(ik.ik_keydata, keyData, keyLen);
         memcpy(&ik.ik_keyrsc, keyRsc, sizeof(keyRsc));
         memcpy(ik.ik_macaddr, ext->addr.sa_data, ETH_ALEN);
