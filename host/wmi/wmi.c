@@ -573,6 +573,11 @@ wmi_dix_2_dot3(struct wmi_t *wmip, void *osbuf)
 
 A_STATUS wmi_meta_add(struct wmi_t *wmip, void *osbuf, A_UINT8 *pVersion,void *pTxMetaS)
 {
+    A_ASSERT(pVersion != NULL);
+
+    if (pVersion == NULL)
+        return A_ERROR;
+
     switch(*pVersion){
         case 0:
             return (A_OK);
@@ -595,10 +600,6 @@ A_STATUS wmi_meta_add(struct wmi_t *wmip, void *osbuf, A_UINT8 *pVersion,void *p
                 /* the ratePolicyID allows the host to specify which rate policy
                  * to use for transmitting this packet. 0 means use default behavior. */
                 pV1->ratePolicyID = 0;
-                A_ASSERT(pVersion != NULL);
-                if (pVersion == NULL)
-                    return A_ERROR;
-
                 /* the version must be used to populate the meta field of the WMI_DATA_HDR */
                 *pVersion = WMI_META_VERSION_1;
                 return (A_OK);
