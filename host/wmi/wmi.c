@@ -2102,7 +2102,7 @@ wmi_bitrate_reply_rx(struct wmi_t *wmip, A_UINT8 *datap, int len)
     } else {
         // the SGI state is stored as the MSb of the rateIndex
         index = reply->rateIndex & 0x7f;
-        if (index > ARRAY_SIZE(wmi_rateTable))
+        if (index >= ARRAY_SIZE(wmi_rateTable))
             return A_EINVAL;
 
         sgi = (reply->rateIndex & 0x80)? 1:0;

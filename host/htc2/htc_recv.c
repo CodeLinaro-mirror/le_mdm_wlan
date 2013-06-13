@@ -1236,6 +1236,8 @@ A_STATUS HTCRecvMessagePendingHandler(void *Context, A_UINT32 MsgLookAheads[], i
                     /* dequeue one packet */
                 pPacket = HTC_PACKET_DEQUEUE(&recvPktQueue);
                 A_ASSERT(pPacket != NULL);
+                if (pPacket == NULL)
+                    break;
 
                 if (asyncProc) {
                         /* we use async mode to get the packet if the device layer supports it
@@ -1293,6 +1295,8 @@ A_STATUS HTCRecvMessagePendingHandler(void *Context, A_UINT32 MsgLookAheads[], i
 
             pPacket = HTC_PACKET_DEQUEUE(&syncCompletedPktsQueue);
             A_ASSERT(pPacket != NULL);
+            if (pPacket == NULL)
+                break;
 
             pEndpoint = &target->EndPoint[pPacket->Endpoint];
                 /* reset count on each iteration, we are only interested in the last packet's lookahead
@@ -1367,6 +1371,8 @@ A_STATUS HTCRecvMessagePendingHandler(void *Context, A_UINT32 MsgLookAheads[], i
             /* cleanup any packets in sync completion queue */
         while (!HTC_QUEUE_EMPTY(&syncCompletedPktsQueue)) {
             pPacket = HTC_PACKET_DEQUEUE(&syncCompletedPktsQueue);
+            if (pPacket == NULL)
+                break;
                 /* clean up packets */
             HTC_RECYCLE_RX_PKT(target, pPacket, &target->EndPoint[pPacket->Endpoint]);
         }

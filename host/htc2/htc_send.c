@@ -791,6 +791,8 @@ void HTCProcessCreditRpt(HTC_TARGET *target, HTC_CREDIT_REPORT *pRpt, int NumEnt
         }
 
         pEndpoint = &target->EndPoint[pRpt->EndpointID];
+        if (pEndpoint == NULL)
+            return;
 
         AR_DEBUG_PRINTF(ATH_DEBUG_SEND, ("  Endpoint %d got %d credits \n",
                 pRpt->EndpointID, pRpt->Credits));
@@ -964,8 +966,13 @@ void HTCFlushSendPkts(HTC_TARGET *target)
 /* HTC API to flush an endpoint's TX queue*/
 void HTCFlushEndpoint(HTC_HANDLE HTCHandle, HTC_ENDPOINT_ID Endpoint, HTC_TX_TAG Tag)
 {
-    HTC_TARGET      *target = GET_HTC_TARGET_FROM_HANDLE(HTCHandle);
-    HTC_ENDPOINT    *pEndpoint = &target->EndPoint[Endpoint];
+   HTC_TARGET      *target = GET_HTC_TARGET_FROM_HANDLE(HTCHandle);
+   HTC_ENDPOINT    *pEndpoint;
+
+   if (Endpoint < 0 || Endpoint >= ENDPOINT_MAX)
+       return;
+
+    pEndpoint = &target->EndPoint[Endpoint];
 
     if (pEndpoint->ServiceID == 0) {
         AR_DEBUG_ASSERT(FALSE);
