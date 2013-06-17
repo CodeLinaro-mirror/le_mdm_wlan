@@ -154,9 +154,9 @@ aggr_delete_tid_state(AGGR_CONN_INFO *p_aggr_conn, A_UINT8 tid)
     RXTID *rxtid;
 
     A_ASSERT(tid < NUM_OF_TIDS && p_aggr_conn);
-    if (!(tid < NUM_OF_TIDS && p_aggr)) {
+    if (tid >= NUM_OF_TIDS || p_aggr == NULL || p_aggr_conn == NULL)
         return; /* in case panic_on_assert==0 */
-    }
+
     rxtid = AGGR_GET_RXTID(p_aggr_conn, tid);
     if(rxtid->aggr) {
         aggr_deque_frms(p_aggr_conn, tid, 0, ALL_SEQNO);
