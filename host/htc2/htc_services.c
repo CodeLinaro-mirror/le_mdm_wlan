@@ -159,6 +159,12 @@ A_STATUS HTCConnectService(HTC_HANDLE               HTCHandle,
                 /* assemble connect service message */
             pConnectMsg = (HTC_CONNECT_SERVICE_MSG *)pSendPacket->pBuffer;
             AR_DEBUG_ASSERT(pConnectMsg != NULL);
+
+            if (pConnectMsg == NULL) {
+                status = A_EINVAL;
+                break;
+            }
+
             A_MEMZERO(pConnectMsg,sizeof(HTC_CONNECT_SERVICE_MSG));
             pConnectMsg->MessageID = HTC_MSG_CONNECT_SERVICE_ID;
             pConnectMsg->ServiceID = pConnectReq->ServiceID;

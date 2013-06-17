@@ -2216,7 +2216,7 @@ ar6000_ioctl_siwencodeext(struct net_device *dev,
 #ifdef USER_KEYS
         ik.ik_keyix = index;
         ik.ik_keylen = keyLen;
-        if (keyLen < 0 && keyLen > 32)
+        if (keyLen <= 0 || keyLen > 32)
             return -EIO;
 
         memcpy(ik.ik_keydata, keyData, keyLen);
