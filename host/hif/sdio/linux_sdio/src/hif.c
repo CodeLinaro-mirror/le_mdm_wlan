@@ -149,6 +149,9 @@ A_STATUS HIFInit(OSDRV_CALLBACKS *callbacks)
     int status;
     AR_DEBUG_ASSERT(callbacks != NULL);
 
+    if (callbacks == NULL)
+        return A_ERROR;
+
     A_REGISTER_MODULE_DEBUG_INFO(hif);
 
     /* store the callback handlers */
@@ -187,8 +190,10 @@ __HIFReadWrite(HIF_DEVICE *device,
     A_UINT8 *tbuffer;
     A_BOOL   bounced = FALSE;
 
-    AR_DEBUG_ASSERT(device != NULL);
-    AR_DEBUG_ASSERT(device->func != NULL);
+    if (device == NULL || device->func == NULL) {
+        AR_DEBUG_ASSERT(FALSE);
+        return A_EINVAL;
+    }
 
     AR_DEBUG_PRINTF(ATH_DEBUG_TRACE, ("AR6000: Device: 0x%p, buffer:0x%p (addr:0x%X)\n", 
                     device, buffer, address));
@@ -263,6 +268,12 @@ __HIFReadWrite(HIF_DEVICE *device,
                 tbuffer = device->dma_buffer;
                     /* copy the write data to the dma buffer */
                 AR_DEBUG_ASSERT(length <= HIF_DMA_BUFFER_SIZE);
+
+            if (tbuffer == NULL || length > HIF_DMA_BUFFER_SIZE) {
+                status = A_EINVAL;	
+                break;	
+            } 
+               
                 memcpy(tbuffer, buffer, length);
                 bounced = TRUE;
             } else {
@@ -293,6 +304,11 @@ __HIFReadWrite(HIF_DEVICE *device,
 #else
             tbuffer = buffer;
 #endif
+            if (tbuffer == NULL) {
+                status = A_EINVAL;
+                break;
+            }
+
             if (opcode == CMD53_FIXED_ADDRESS) {
                 ret = sdio_readsb(device->func, tbuffer, address, length);
                 AR_DEBUG_PRINTF(ATH_DEBUG_TRACE, ("AR6000: readsb ret=%d address: 0x%X, len: %d, 0x%X\n",
@@ -361,9 +377,10 @@ HIFReadWrite(HIF_DEVICE *device,
     A_STATUS    status = A_OK;
     BUS_REQUEST *busrequest;
 
-
-    AR_DEBUG_ASSERT(device != NULL);
-    AR_DEBUG_ASSERT(device->func != NULL);
+    if (device == NULL || device->func == NULL) {
+        AR_DEBUG_ASSERT(FALSE);
+        return A_EINVAL;
+    }
 
     AR_DEBUG_PRINTF(ATH_DEBUG_TRACE, ("AR6000: Device: %p addr:0x%X\n", device,address));
 
@@ -1135,8 +1152,10 @@ HIFUnMaskInterrupt(HIF_DEVICE *device)
 {
     int ret;;
 
-    AR_DEBUG_ASSERT(device != NULL);
-    AR_DEBUG_ASSERT(device->func != NULL);
+    if (device == NULL || device->func == NULL) {
+        AR_DEBUG_ASSERT(FALSE);
+        return;
+    }
 
     AR_DEBUG_PRINTF(ATH_DEBUG_TRACE, ("AR6000: HIFUnMaskInterrupt\n"));
 
@@ -1150,8 +1169,11 @@ HIFUnMaskInterrupt(HIF_DEVICE *device)
 void HIFMaskInterrupt(HIF_DEVICE *device)
 {
     int ret;
-    AR_DEBUG_ASSERT(device != NULL);
-    AR_DEBUG_ASSERT(device->func != NULL);
+
+    if (device == NULL || device->func == NULL) {
+        AR_DEBUG_ASSERT(FALSE);
+        return;
+    }
 
     AR_DEBUG_PRINTF(ATH_DEBUG_TRACE, ("AR6000: HIFMaskInterrupt\n"));
 
@@ -1201,6 +1223,10 @@ hifFreeBusRequest(HIF_DEVICE *device, BUS_REQUEST *busrequest)
     unsigned long flag;
 
     AR_DEBUG_ASSERT(busrequest != NULL);
+
+    if (busrequest == NULL)
+        return;
+			
     AR_DEBUG_PRINTF(ATH_DEBUG_TRACE, ("AR6000: hifFreeBusRequest: 0x%p\n", busrequest));
     /* Acquire lock */
     spin_lock_irqsave(&device->lock, flag);
@@ -1420,6 +1446,9 @@ static void hifDeviceRemoved(struct sdio_func *func)
     HIF_DEVICE *device;
     AR_DEBUG_ASSERT(func != NULL);
 
+    if (func == NULL)
+        return;
+
     AR_DEBUG_PRINTF(ATH_DEBUG_TRACE, ("AR6000: +hifDeviceRemoved\n"));
     device = getHifDevice(func);
     
@@ -1541,6 +1570,10 @@ delHifDevice(HIF_DEVICE * device)
 {
     AR_DEBUG_ASSERT(device!= NULL);
     AR_DEBUG_PRINTF(ATH_DEBUG_TRACE, ("AR6000: delHifDevice; 0x%p\n", device));
+
+    if (device == NULL)
+        return;
+
     if (device->dma_buffer != NULL) {
 #ifdef USE_PREALLOC_BUFFER
         ar6000_dma_buffer_free(device->dma_buffer);

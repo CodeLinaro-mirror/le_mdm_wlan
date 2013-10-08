@@ -44,7 +44,7 @@ extern unsigned int loghci;
 #ifdef HCIPAL_DEBUG
 #define PRIN_LOG(format, args...) printk(KERN_ALERT "%s:%d - %s Msg:" format "\n",__FUNCTION__, __LINE__, __FILE__, ## args)
 #else
-#define PRIN_LOG(format, args...)
+#define PRIN_LOG(format, args...) do {} while(0)
 #endif
 
 
