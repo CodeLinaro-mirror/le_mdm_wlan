@@ -126,6 +126,9 @@ ar6000_scan_node(void *arg, bss_t *ni)
     /* Node table now contains entries from P2P Action frames and Probe Request also. Return
      * if the frame type is an action frame/ Probe request.
      */
+    if (ni == NULL)
+        return;
+
     if ((ni->ni_frametype == ACTION_MGMT_FTYPE) ||  (ni->ni_frametype == PROBEREQ_FTYPE) || (ni->ni_buf == NULL)) {
         return;
     }

@@ -99,6 +99,8 @@ A_STATUS DoHifReadWriteScatter(HIF_DEVICE *device, BUS_REQUEST *busrequest)
     pReqPriv = busrequest->pScatterReq;
     
     A_ASSERT(pReqPriv != NULL);
+    if (pReqPriv == NULL)
+        return A_ERROR;
     
     pReq = pReqPriv->pHifScatterReq;
     
@@ -192,6 +194,9 @@ A_STATUS DoHifReadWriteScatter(HIF_DEVICE *device, BUS_REQUEST *busrequest)
         AR_DEBUG_PRINTF(ATH_DEBUG_SCATTER, ("HIF-SCATTER: async_task completion routine req: 0x%lX (%d)\n",(unsigned long)busrequest, status));
             /* complete the request */
         A_ASSERT(pReq->CompletionRoutine != NULL);
+        if (pReq->CompletionRoutine == NULL)
+            return A_ERROR;
+
         pReq->CompletionRoutine(pReq);
     } else {
         AR_DEBUG_PRINTF(ATH_DEBUG_SCATTER, ("HIF-SCATTER async_task upping busrequest : 0x%lX (%d)\n", (unsigned long)busrequest,status));
@@ -212,6 +217,8 @@ static A_STATUS HifReadWriteScatter(HIF_DEVICE *device, HIF_SCATTER_REQ *pReq)
     do {
         
         A_ASSERT(pReqPriv != NULL);
+        if (pReqPriv == NULL)
+           return A_ERROR;
         
         AR_DEBUG_PRINTF(ATH_DEBUG_SCATTER, ("HIF-SCATTER: total len: %d Scatter Entries: %d\n", 
                             pReq->TotalLength, pReq->ValidScatterEntries));
@@ -383,6 +390,8 @@ void CleanupHIFScatterResources(HIF_DEVICE *device)
         
         pReqPriv = (HIF_SCATTER_REQ_PRIV *)pReq->HIFPrivate[0];
         A_ASSERT(pReqPriv != NULL);
+        if (pReqPriv == NULL)
+            return;
         
         if (pReqPriv->busrequest != NULL) {
             pReqPriv->busrequest->pScatterReq = NULL;
