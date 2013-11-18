@@ -1011,7 +1011,7 @@ ar6000_ioctl_get_ap_stats(struct net_device *dev, struct ifreq *rq)
         return -ENOMEM;
     }
     A_MEMZERO(pret_stat, sizeof(*pret_stat));
-    for(i = 0; i < NUM_CONN; i++) {
+    for(i = 0; i < NUM_CONN && j < AP_MAX_NUM_STA; i++) {
         if(ar->connTbl[i].arPriv == arPriv) {
             pret_stat->sta[j].aid          = pStats[i].aid;
             pret_stat->sta[j].tx_bytes     = pStats[i].tx_bytes;

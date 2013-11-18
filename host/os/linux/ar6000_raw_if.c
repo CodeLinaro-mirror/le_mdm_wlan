@@ -192,6 +192,9 @@ int ar6000_htc_raw_open(AR_SOFTC_T *ar)
         }
     }
     A_ASSERT(ar->arHtcTarget != NULL);
+    if (ar->arHtcTarget == NULL)
+        return -ENODEV;
+
     if (!arRaw) {
         AR_DEBUG_PRINTF(ATH_DEBUG_ERR,("Faile to allocate memory for HTC RAW interface\n"));
         return -ENOMEM;
