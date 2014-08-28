@@ -898,7 +898,7 @@ ar6000_cleanup_module(void)
 
     if (!wait_event_interruptible_timeout(load_complete, mod_loaded != FALSE, 5 * HZ)) {
         printk(KERN_ERR "Load did not complete. Unload did not proceed\n");
-        return;
+        goto load_fail;
     } 
     A_PRINTF("\nAR6K: %s()\n", __func__);
 
@@ -931,6 +931,7 @@ ar6000_cleanup_module(void)
         }
     }
 
+load_fail:
     HIFShutDownDevice(NULL);
 
     a_module_debug_support_cleanup();
