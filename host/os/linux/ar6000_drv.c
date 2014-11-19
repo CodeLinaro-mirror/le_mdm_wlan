@@ -4838,7 +4838,8 @@ ar6000_rx(void *Context, HTC_PACKET *pPacket)
             wmi_control_rx(arPriv->arWmi, skb);
         } else {
                 WMI_DATA_HDR *dhdr = (WMI_DATA_HDR *)A_NETBUF_DATA(skb);
-            A_UINT8 is_amsdu, tid, is_acl_data_frame;
+		A_UINT8 is_amsdu, tid, is_acl_data_frame;
+		A_INT8 rssi;
             is_acl_data_frame = WMI_DATA_HDR_GET_DATA_TYPE(dhdr) == WMI_DATA_HDR_DATA_TYPE_ACL;
 #ifdef CONFIG_PM
             ar6000_check_wow_status(ar, NULL, FALSE);
@@ -4848,6 +4849,7 @@ ar6000_rx(void *Context, HTC_PACKET *pPacket)
              */
             // NWF
 
+		rssi = dhdr->rssi;
             if (processDot11Hdr) {
                 minHdrLen = sizeof(WMI_DATA_HDR) + sizeof(struct ieee80211_frame) + sizeof(ATH_LLC_SNAP_HDR);
             } else {
@@ -4933,6 +4935,7 @@ ar6000_rx(void *Context, HTC_PACKET *pPacket)
                     conn = ieee80211_find_conn(arPriv, datap->srcMac);
 
                     if (conn) {
+                        conn->rssi = rssi;
                         /* if there is a change in PS state of the STA,
                          * take appropriate steps.
                          * 1. If Sleep-->Awake, flush the psq for the STA
