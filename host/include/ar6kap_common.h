@@ -41,6 +41,7 @@ typedef struct {
     A_UINT8     ucipher;
     A_UINT8     auth;
     A_UINT8     wmode;
+    A_INT8      rssi;
 } station_t;
 
 typedef struct {

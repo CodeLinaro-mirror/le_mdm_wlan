@@ -3868,6 +3868,7 @@ int ar6000_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
                             /* Set MSB to indicate 11n-only mode */
                             temp.sta[j].wmode |= 0x80;
                         }
+                        temp.sta[j].rssi   = ar->connTbl[i].rssi;
                         j++;
                     }
                 }

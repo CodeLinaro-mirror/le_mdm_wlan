@@ -560,6 +560,7 @@ typedef struct {
     void                    *conn_aggr;
     void                    *arPriv;
     A_UINT8                 HT_present;
+    A_INT8                  rssi;
 } conn_t;
 
 typedef struct ar6_raw_htc {
