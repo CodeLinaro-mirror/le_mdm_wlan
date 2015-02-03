@@ -880,7 +880,7 @@ static int ar6000_pm_probe(struct platform_device *pdev)
 static int ar6000_pm_remove(struct platform_device *pdev)
 {
 #ifdef CONFIG_OF
-    return ar6000_dt_probe(pdev);
+    return ar6000_dt_remove(pdev);
 
 #else
     plat_setup_power(NULL, 0, 1);
